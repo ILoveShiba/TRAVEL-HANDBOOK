@@ -155,22 +155,53 @@ details > summary::-webkit-details-marker {
   --ht-photo-filter: brightness(102%) saturate(96%);
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'],
-.handbook-theme-root[data-handbook-theme='frost'],
-.handbook-theme-root[data-handbook-theme='paris'] {
+/* 鋼彈聯邦三色（RX-78 聯邦深藍 #1B4B8A × 裝甲冷白 #F5F7FA × 核心赤紅 #C83737 × 天線金 #E5A91A） */
+.handbook-theme-root[data-handbook-theme='gundam'] {
+  --ht-bg: linear-gradient(180deg, #e5ecf4 0%, #f5f7fa 26%, #ffffff 68%, #eef2f7 100%);
+  --ht-surface: #ffffff;
+  --ht-hero-bg: linear-gradient(135deg, #ffffff 0%, #f4f7fb 62%, #e9f0f8 100%);
+  --ht-hero-top-border: 3px solid #1B4B8A;
+  --ht-hero-note-bg: rgba(229, 169, 26, 0.1);
+  --ht-head-bg: linear-gradient(90deg, #163A6B 0%, #1F559C 62%, #2B6CB0 100%);
+  --ht-head-ink: #ffffff;
+  --ht-head-border-bottom: 2px solid #E5A91A;
+  --ht-day-head-bg: #eef3f9;
+  --ht-day-head-ink: #163254;
+  --ht-day-border: #c5d3e3;
+  --ht-border: #c5d3e3;
+  --ht-border-soft: #e2e8f0;
+  --ht-ink: #2a394b;
+  --ht-ink-strong: #14263d;
+  --ht-ink-muted: #5b6b7c;
+  --ht-ink-subtle: #1B4B8A;
+  --ht-primary: #1B4B8A;
+  --ht-primary-text: #ffffff;
+  --ht-pill-active-bg: #C83737;
+  --ht-pill-active-text: #ffffff;
+  --ht-accent: #C83737;
+  --ht-timeline-line: #6b85a4;
+  --ht-table-th-bg: #edf2f8;
+  --ht-table-th-ink: #163A6B;
+  --ht-badge-ok-bg: #e7f0fb;
+  --ht-badge-ok-text: #163A6B;
+  --ht-badge-ok-border: #2B6CB0;
+  --ht-badge-todo-bg: #fdf1f1;
+  --ht-badge-todo-text: #a52424;
+  --ht-badge-todo-border: #C83737;
+  --ht-shadow: 0 6px 20px rgba(27, 75, 138, 0.09);
+  --ht-photo-filter: contrast(105%) saturate(104%);
+}
+
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) {
   background: var(--ht-bg) !important;
   color: var(--ht-ink);
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] #preview-modal-dialog,
-.handbook-theme-root[data-handbook-theme='frost'] #preview-modal-dialog,
-.handbook-theme-root[data-handbook-theme='paris'] #preview-modal-dialog {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) #preview-modal-dialog {
   background: transparent !important;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] .handbook-accordion-section,
-.handbook-theme-root[data-handbook-theme='frost'] .handbook-accordion-section,
-.handbook-theme-root[data-handbook-theme='paris'] .handbook-accordion-section {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) .handbook-accordion-section {
   background: var(--ht-surface) !important;
   border: 1px solid var(--ht-border) !important;
   border-radius: 8px !important;
@@ -178,58 +209,44 @@ details > summary::-webkit-details-marker {
   margin-bottom: 12px !important;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] .handbook-accordion-section > summary,
-.handbook-theme-root[data-handbook-theme='frost'] .handbook-accordion-section > summary,
-.handbook-theme-root[data-handbook-theme='paris'] .handbook-accordion-section > summary {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) .handbook-accordion-section > summary {
   background: var(--ht-head-bg) !important;
   color: var(--ht-head-ink) !important;
   border-bottom: var(--ht-head-border-bottom) !important;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] .handbook-accordion-section > summary .handbook-accordion-title,
-.handbook-theme-root[data-handbook-theme='frost'] .handbook-accordion-section > summary .handbook-accordion-title,
-.handbook-theme-root[data-handbook-theme='paris'] .handbook-accordion-section > summary .handbook-accordion-title {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) .handbook-accordion-section > summary .handbook-accordion-title {
   font-family: 'Noto Serif TC', Georgia, serif !important;
   letter-spacing: 0.08em;
   color: var(--ht-head-ink) !important;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] .handbook-accordion-day,
-.handbook-theme-root[data-handbook-theme='frost'] .handbook-accordion-day,
-.handbook-theme-root[data-handbook-theme='paris'] .handbook-accordion-day {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) .handbook-accordion-day {
   border-color: var(--ht-day-border) !important;
   border-radius: 6px !important;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] .handbook-accordion-day > summary,
-.handbook-theme-root[data-handbook-theme='frost'] .handbook-accordion-day > summary,
-.handbook-theme-root[data-handbook-theme='paris'] .handbook-accordion-day > summary {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) .handbook-accordion-day > summary {
   background: var(--ht-day-head-bg) !important;
   color: var(--ht-day-head-ink) !important;
   border-left: 3px solid var(--ht-accent) !important;
   border-bottom-color: var(--ht-border-soft) !important;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] .handbook-accordion-day > summary .handbook-accordion-title,
-.handbook-theme-root[data-handbook-theme='frost'] .handbook-accordion-day > summary .handbook-accordion-title,
-.handbook-theme-root[data-handbook-theme='paris'] .handbook-accordion-day > summary .handbook-accordion-title {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) .handbook-accordion-day > summary .handbook-accordion-title {
   font-family: 'Noto Serif TC', Georgia, serif !important;
   color: var(--ht-day-head-ink) !important;
   letter-spacing: 0.04em;
 }
 
-/* 文青直式虛線時間軸（僅於 B / C / D 主題套用，對應圖 3 無框紙感時間軸） */
-.handbook-theme-root[data-handbook-theme='alpine'] .handbook-timeline-wrap,
-.handbook-theme-root[data-handbook-theme='frost'] .handbook-timeline-wrap,
-.handbook-theme-root[data-handbook-theme='paris'] .handbook-timeline-wrap {
+/* 直式虛線時間軸（非經典原版之紙感主題通用） */
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) .handbook-timeline-wrap {
   border-left: 1.5px dashed var(--ht-timeline-line);
   margin-left: 6px;
   padding-left: 18px;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] .handbook-timeline-spot,
-.handbook-theme-root[data-handbook-theme='frost'] .handbook-timeline-spot,
-.handbook-theme-root[data-handbook-theme='paris'] .handbook-timeline-spot {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) .handbook-timeline-spot {
   position: relative;
   background: transparent !important;
   border: none !important;
@@ -239,17 +256,13 @@ details > summary::-webkit-details-marker {
   border-bottom: 1px solid var(--ht-border-soft) !important;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] .handbook-timeline-spot:last-child,
-.handbook-theme-root[data-handbook-theme='frost'] .handbook-timeline-spot:last-child,
-.handbook-theme-root[data-handbook-theme='paris'] .handbook-timeline-spot:last-child {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) .handbook-timeline-spot:last-child {
   border-bottom: none !important;
   margin-bottom: 0;
   padding-bottom: 2px !important;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] .handbook-timeline-spot::before,
-.handbook-theme-root[data-handbook-theme='frost'] .handbook-timeline-spot::before,
-.handbook-theme-root[data-handbook-theme='paris'] .handbook-timeline-spot::before {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) .handbook-timeline-spot::before {
   content: '';
   position: absolute;
   left: -24px;
@@ -262,9 +275,7 @@ details > summary::-webkit-details-marker {
   box-shadow: 0 0 0 1.2px var(--ht-accent);
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] table thead tr,
-.handbook-theme-root[data-handbook-theme='frost'] table thead tr,
-.handbook-theme-root[data-handbook-theme='paris'] table thead tr {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) table thead tr {
   background: var(--ht-table-th-bg) !important;
   color: var(--ht-table-th-ink) !important;
 }
@@ -272,91 +283,65 @@ details > summary::-webkit-details-marker {
 /* =========================================================================
    全站套用：專案大廳 (#hub-view) 與 手冊編輯模式 (#generator-view / #studio-panel)
    ========================================================================= */
-.handbook-theme-root[data-handbook-theme='alpine'] #hub-view,
-.handbook-theme-root[data-handbook-theme='frost'] #hub-view,
-.handbook-theme-root[data-handbook-theme='paris'] #hub-view,
-.handbook-theme-root[data-handbook-theme='alpine'] #generator-view,
-.handbook-theme-root[data-handbook-theme='frost'] #generator-view,
-.handbook-theme-root[data-handbook-theme='paris'] #generator-view {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) #hub-view,
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) #generator-view {
   background: transparent !important;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] #hub-view h1,
-.handbook-theme-root[data-handbook-theme='frost'] #hub-view h1,
-.handbook-theme-root[data-handbook-theme='paris'] #hub-view h1 {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) #hub-view h1 {
   font-family: 'Noto Serif TC', Georgia, serif;
   color: var(--ht-ink-strong) !important;
   letter-spacing: 0.04em;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] .hub-project-card,
-.handbook-theme-root[data-handbook-theme='frost'] .hub-project-card,
-.handbook-theme-root[data-handbook-theme='paris'] .hub-project-card,
-.handbook-theme-root[data-handbook-theme='alpine'] .hub-project-row,
-.handbook-theme-root[data-handbook-theme='frost'] .hub-project-row,
-.handbook-theme-root[data-handbook-theme='paris'] .hub-project-row {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) .hub-project-card,
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) .hub-project-row {
   background: var(--ht-surface) !important;
   border-color: var(--ht-border) !important;
   box-shadow: var(--ht-shadow) !important;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] #sticky-top-header,
-.handbook-theme-root[data-handbook-theme='frost'] #sticky-top-header,
-.handbook-theme-root[data-handbook-theme='paris'] #sticky-top-header {
-  background: rgba(255, 255, 255, 0.78) !important;
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) #sticky-top-header {
+  background: rgba(255, 255, 255, 0.82) !important;
   border-bottom-color: var(--ht-border) !important;
 }
 
 /* 編輯頁 10 大章節手風琴面板 */
-.handbook-theme-root[data-handbook-theme='alpine'] #studio-panel details[data-sync-section],
-.handbook-theme-root[data-handbook-theme='frost'] #studio-panel details[data-sync-section],
-.handbook-theme-root[data-handbook-theme='paris'] #studio-panel details[data-sync-section] {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) #studio-panel details[data-sync-section] {
   background: var(--ht-surface) !important;
   border-color: var(--ht-border) !important;
   box-shadow: var(--ht-shadow) !important;
   border-radius: 8px !important;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] #studio-panel details[data-sync-section][open],
-.handbook-theme-root[data-handbook-theme='frost'] #studio-panel details[data-sync-section][open],
-.handbook-theme-root[data-handbook-theme='paris'] #studio-panel details[data-sync-section][open] {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) #studio-panel details[data-sync-section][open] {
   border-color: var(--ht-accent) !important;
   --tw-ring-color: var(--ht-border) !important;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] #studio-panel details[data-sync-section] > summary,
-.handbook-theme-root[data-handbook-theme='frost'] #studio-panel details[data-sync-section] > summary,
-.handbook-theme-root[data-handbook-theme='paris'] #studio-panel details[data-sync-section] > summary {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) #studio-panel details[data-sync-section] > summary {
   background: var(--ht-head-bg) !important;
   color: var(--ht-head-ink) !important;
   border-bottom: var(--ht-head-border-bottom) !important;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] #studio-panel details[data-sync-section] > summary .border-l-4,
-.handbook-theme-root[data-handbook-theme='frost'] #studio-panel details[data-sync-section] > summary .border-l-4,
-.handbook-theme-root[data-handbook-theme='paris'] #studio-panel details[data-sync-section] > summary .border-l-4 {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) #studio-panel details[data-sync-section] > summary .border-l-4 {
   border-left-color: var(--ht-accent) !important;
   font-family: 'Noto Serif TC', Georgia, serif !important;
   letter-spacing: 0.05em;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] #studio-panel details[data-sync-section] > summary > span,
-.handbook-theme-root[data-handbook-theme='frost'] #studio-panel details[data-sync-section] > summary > span,
-.handbook-theme-root[data-handbook-theme='paris'] #studio-panel details[data-sync-section] > summary > span {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) #studio-panel details[data-sync-section] > summary > span {
   color: var(--ht-head-ink) !important;
   opacity: 0.85;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] #studio-panel button.bg-\[\#c86d51\],
-.handbook-theme-root[data-handbook-theme='frost'] #studio-panel button.bg-\[\#c86d51\],
-.handbook-theme-root[data-handbook-theme='paris'] #studio-panel button.bg-\[\#c86d51\] {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) #studio-panel button.bg-\[\#c86d51\] {
   background-color: var(--ht-primary) !important;
   color: var(--ht-primary-text) !important;
 }
 
-.handbook-theme-root[data-handbook-theme='alpine'] #studio-panel button.bg-\[\#c86d51\]:hover,
-.handbook-theme-root[data-handbook-theme='frost'] #studio-panel button.bg-\[\#c86d51\]:hover,
-.handbook-theme-root[data-handbook-theme='paris'] #studio-panel button.bg-\[\#c86d51\]:hover {
+.handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) #studio-panel button.bg-\[\#c86d51\]:hover {
   filter: brightness(0.92);
 }
 

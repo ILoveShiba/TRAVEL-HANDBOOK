@@ -134,6 +134,7 @@ export async function updateMemberProjectCount(
 
 /**
  * 管理者專屬：讀取所有註冊會員清單（依最後上線時間由新到舊排序）
+ * 同步比對實際 user_workspaces 內的專案陣列筆數（含範例專案），避免快取計數落差
  */
 export async function fetchAllRegisteredMembers(): Promise<{
   ok: boolean;
@@ -141,7 +142,10 @@ export async function fetchAllRegisteredMembers(): Promise<{
   message?: string;
 }> {
   try {
-    const res = await fetch(getAllMembersEndpoint());
+    const [res, wsRes] = await Promise.all([
+      fetch(getAllMembersEndpoint()),
+      fetch(`${getBaseDbUrl()}user_workspaces.json`).catch(() => null),
+    ]);
     if (!res.ok) {
       return {
         ok: false,
@@ -153,8 +157,32 @@ export async function fetchAllRegisteredMembers(): Promise<{
     if (!raw || typeof raw !== 'object') {
       return { ok: true, members: [] };
     }
+    let workspacesMap: Record<string, { projects?: unknown[] }> = {};
+    if (wsRes && wsRes.ok) {
+      try {
+        const wsRaw = await wsRes.json();
+        if (wsRaw && typeof wsRaw === 'object') {
+          workspacesMap = wsRaw;
+        }
+      } catch {}
+    }
+
     const list = Object.values(raw)
       .filter((item) => item && item.userId)
+      .map((item) => {
+        const uidKey = item.userId.trim().toLowerCase();
+        const unameKey = (item.username || '').trim().toLowerCase();
+        const ws =
+          workspacesMap[uidKey] ||
+          (unameKey ? workspacesMap[unameKey] : undefined);
+        if (ws && Array.isArray(ws.projects)) {
+          return {
+            ...item,
+            projectCount: ws.projects.length,
+          };
+        }
+        return item;
+      })
       .sort((a, b) => (b.lastLoginAt || '').localeCompare(a.lastLoginAt || ''));
     return { ok: true, members: list };
   } catch (err) {

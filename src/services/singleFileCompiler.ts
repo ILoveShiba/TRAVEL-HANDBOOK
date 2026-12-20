@@ -7,7 +7,7 @@ import {
 } from '../types/guide';
 
 function resolveExportTheme(raw?: string): HandbookThemeId {
-  if (raw === 'alpine' || raw === 'frost' || raw === 'paris') return raw;
+  if (raw === 'alpine' || raw === 'frost' || raw === 'paris' || raw === 'gundam') return raw;
   return 'classic';
 }
 
@@ -19,6 +19,7 @@ const EXPORT_THEME_CHART_COLORS: Record<
   alpine: { transport: '#38516D', hotel: '#BC8565', shopping: '#4C94BC', ticket: '#698FB3' },
   frost: { transport: '#7c9b9b', hotel: '#d9b693', shopping: '#9BB7B7', ticket: '#9CABAF' },
   paris: { transport: '#7ea8cc', hotel: '#C7A8B0', shopping: '#91BADA', ticket: '#A8B8C8' },
+  gundam: { transport: '#1B4B8A', hotel: '#C83737', shopping: '#2F6FB8', ticket: '#D99B16' },
 };
 
 interface ExportCurrencyOption {
@@ -473,6 +474,7 @@ function buildStaticBodyHtml(
       alpine: 'ALPINE JOURNAL · TRAVEL EDITION',
       frost: 'WINTER HYGGE · TRAVEL EDITION',
       paris: 'PRINTEMPS JOURNAL · TRAVEL EDITION',
+      gundam: 'RX-78-2 · MECHA TRAVEL EDITION',
     };
     const dateCap =
       STATE.startDate && STATE.endDate
@@ -1499,9 +1501,38 @@ export const compileToSingleHtml = (data: TravelGuideData): string => {
       --ht-shadow: 0 8px 24px rgba(168, 184, 200, 0.18);
       --ht-photo-filter: brightness(102%) saturate(96%);
     }
-    body[data-handbook-theme='alpine'],
-    body[data-handbook-theme='frost'],
-    body[data-handbook-theme='paris'] {
+    body[data-handbook-theme='gundam'] {
+      --ht-bg: linear-gradient(180deg, #e5ecf4 0%, #f5f7fa 26%, #ffffff 68%, #eef2f7 100%);
+      --ht-surface: #ffffff;
+      --ht-hero-bg: linear-gradient(135deg, #ffffff 0%, #f4f7fb 62%, #e9f0f8 100%);
+      --ht-hero-top: 3px solid #1B4B8A;
+      --ht-hero-note-bg: rgba(229, 169, 26, 0.1);
+      --ht-head-bg: linear-gradient(90deg, #163A6B 0%, #1F559C 62%, #2B6CB0 100%);
+      --ht-head-ink: #ffffff;
+      --ht-head-border: 2px solid #E5A91A;
+      --ht-day-bg: #eef3f9;
+      --ht-day-ink: #163254;
+      --ht-border: #c5d3e3;
+      --ht-border-soft: #e2e8f0;
+      --ht-ink: #2a394b;
+      --ht-ink-strong: #14263d;
+      --ht-ink-muted: #5b6b7c;
+      --ht-ink-subtle: #1B4B8A;
+      --ht-pill-active: #C83737;
+      --ht-accent: #C83737;
+      --ht-timeline: #6b85a4;
+      --ht-th-bg: #edf2f8;
+      --ht-th-ink: #163A6B;
+      --ht-badge-ok-bg: #e7f0fb;
+      --ht-badge-ok-text: #163A6B;
+      --ht-badge-ok-border: #2B6CB0;
+      --ht-badge-todo-bg: #fdf1f1;
+      --ht-badge-todo-text: #a52424;
+      --ht-badge-todo-border: #C83737;
+      --ht-shadow: 0 6px 20px rgba(27, 75, 138, 0.09);
+      --ht-photo-filter: contrast(105%) saturate(104%);
+    }
+    body[data-handbook-theme]:not([data-handbook-theme='classic']) {
       background: var(--ht-bg);
       color: var(--ht-ink);
     }
@@ -1985,7 +2016,7 @@ export const compileToSingleHtml = (data: TravelGuideData): string => {
     function renderExpenseSection(isDom) {
       const target = normCurr(expenseTargetCurrency);
       const mode = expenseRateMode;
-      const curTheme = (STATE.handbookTheme === 'alpine' || STATE.handbookTheme === 'frost' || STATE.handbookTheme === 'paris') ? STATE.handbookTheme : 'classic';
+      const curTheme = (STATE.handbookTheme === 'alpine' || STATE.handbookTheme === 'frost' || STATE.handbookTheme === 'paris' || STATE.handbookTheme === 'gundam') ? STATE.handbookTheme : 'classic';
       const tc = THEME_CHART_COLORS[curTheme] || THEME_CHART_COLORS.classic;
       const catMeta = {
         transport: { label: isDom ? '往返交通' : '航班 / 交通', short: '交通', icon: '🚆', color: tc.transport },
@@ -2256,13 +2287,13 @@ export const compileToSingleHtml = (data: TravelGuideData): string => {
         : null;
 
       let html = '';
-      const curTheme = (STATE.handbookTheme === 'alpine' || STATE.handbookTheme === 'frost' || STATE.handbookTheme === 'paris') ? STATE.handbookTheme : 'classic';
+      const curTheme = (STATE.handbookTheme === 'alpine' || STATE.handbookTheme === 'frost' || STATE.handbookTheme === 'paris' || STATE.handbookTheme === 'gundam') ? STATE.handbookTheme : 'classic';
       if (document.body && document.body.setAttribute) {
         document.body.setAttribute('data-handbook-theme', curTheme);
       }
       const heroCover = (STATE.coverUrl && STATE.coverUrl.trim()) || 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=720&q=80';
       if (curTheme !== 'classic') {
-        const kickerMap = { alpine: 'ALPINE JOURNAL · TRAVEL EDITION', frost: 'WINTER HYGGE · TRAVEL EDITION', paris: 'PRINTEMPS JOURNAL · TRAVEL EDITION' };
+        const kickerMap = { alpine: 'ALPINE JOURNAL · TRAVEL EDITION', frost: 'WINTER HYGGE · TRAVEL EDITION', paris: 'PRINTEMPS JOURNAL · TRAVEL EDITION', gundam: 'RX-78-2 · MECHA TRAVEL EDITION' };
         const dateCap = (STATE.startDate && STATE.endDate)
           ? (STATE.startDate.replace(/-/g, '.') + ' — ' + STATE.endDate.slice(5).replace(/-/g, '.'))
           : (STATE.startDate || 'TRAVEL JOURNAL');

@@ -37,6 +37,7 @@ export const HeroBannerView: React.FC<HeroBannerViewProps> = ({ isEditable }) =>
       alpine: 'ALPINE JOURNAL · TRAVEL EDITION',
       frost: 'WINTER HYGGE · TRAVEL EDITION',
       paris: 'PRINTEMPS JOURNAL · TRAVEL EDITION',
+      gundam: 'RX-78-2 · MECHA TRAVEL EDITION',
     };
 
     return (

@@ -28,7 +28,7 @@ export const ThemeSettingsModal: React.FC = () => {
       onClick={() => setOpen(false)}
     >
       <div
-        className="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden"
+        className="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
@@ -50,7 +50,7 @@ export const ThemeSettingsModal: React.FC = () => {
           </button>
         </div>
 
-        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5 overflow-y-auto">
           {HANDBOOK_THEMES.map((t) => {
             const selected = appTheme === t.id;
             return (

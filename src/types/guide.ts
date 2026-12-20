@@ -8,7 +8,7 @@ export interface CollaboratorEntry {
 
 export type TripType = 'international' | 'domestic';
 
-export type HandbookThemeId = 'classic' | 'alpine' | 'frost' | 'paris';
+export type HandbookThemeId = 'classic' | 'alpine' | 'frost' | 'paris' | 'gundam';
 
 export type CurrencyCode =
   | 'TWD'

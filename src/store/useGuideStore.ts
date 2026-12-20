@@ -43,7 +43,7 @@ function loadSavedAppTheme(): HandbookThemeId {
       typeof localStorage !== 'undefined'
         ? localStorage.getItem(APP_THEME_STORAGE_KEY)
         : null;
-    if (raw === 'alpine' || raw === 'frost' || raw === 'paris') {
+    if (raw === 'alpine' || raw === 'frost' || raw === 'paris' || raw === 'gundam') {
       return raw;
     }
   } catch {}
@@ -1418,7 +1418,8 @@ function normalizeGuideData(
     handbookTheme:
       raw.handbookTheme === 'alpine' ||
       raw.handbookTheme === 'frost' ||
-      raw.handbookTheme === 'paris'
+      raw.handbookTheme === 'paris' ||
+      raw.handbookTheme === 'gundam'
         ? raw.handbookTheme
         : 'classic',
     createdAt:
@@ -2040,7 +2041,8 @@ export const useGuideStore = create<GuideState>()((set, get) => {
           frozenShareThemeRaw === 'classic' ||
           frozenShareThemeRaw === 'alpine' ||
           frozenShareThemeRaw === 'frost' ||
-          frozenShareThemeRaw === 'paris'
+          frozenShareThemeRaw === 'paris' ||
+          frozenShareThemeRaw === 'gundam'
             ? frozenShareThemeRaw
             : snapshot.handbookTheme || 'classic';
         publishPublicReadOnlyGuide(resolvedPubShareId, {
@@ -2087,7 +2089,9 @@ export const useGuideStore = create<GuideState>()((set, get) => {
 
     setAppTheme: (theme) => {
       const safeTheme: HandbookThemeId =
-        theme === 'alpine' || theme === 'frost' || theme === 'paris' ? theme : 'classic';
+        theme === 'alpine' || theme === 'frost' || theme === 'paris' || theme === 'gundam'
+          ? theme
+          : 'classic';
       safeSetStorage(APP_THEME_STORAGE_KEY, safeTheme);
       set({ appTheme: safeTheme, handbookTheme: safeTheme });
     },
@@ -2484,7 +2488,8 @@ export const useGuideStore = create<GuideState>()((set, get) => {
           frozenShareThemeRaw === 'classic' ||
           frozenShareThemeRaw === 'alpine' ||
           frozenShareThemeRaw === 'frost' ||
-          frozenShareThemeRaw === 'paris'
+          frozenShareThemeRaw === 'paris' ||
+          frozenShareThemeRaw === 'gundam'
             ? frozenShareThemeRaw
             : updatedGuide.handbookTheme || 'classic';
         publishPublicReadOnlyGuide(pubShareId, {
