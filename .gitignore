@@ -1,0 +1,12 @@
+node_modules/
+dist/
+_site/
+.DS_Store
+*.local
+.env
+.env.*
+!.env.example
+env-config.js
+public/env-config.js
+AGENTS.md
+啟動網站.bat

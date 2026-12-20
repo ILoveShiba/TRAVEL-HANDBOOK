@@ -1,0 +1,450 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    background-color: #f4f6f8;
+    color: #1e293b;
+  }
+}
+
+/* Details / Summary Accordion Custom Styling */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* 跨瀏覽器隱藏原生陽春捲軸（搭配質感漸層左右切換按鈕使用） */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* iOS Safari / 行動瀏覽器全版可視高度與底部安全區保護（避免底部按鈕被 Safari 懸浮網址列遮擋） */
+.preview-fullscreen-shell {
+  height: 100%;
+  height: 100dvh;
+}
+.preview-safe-bottom {
+  padding-bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+}
+
+/* 螢幕檢視模式下，未展開的折疊面板隱藏內容 */
+@media screen {
+  .accordion-collapsed {
+    display: none !important;
+  }
+}
+
+/* =========================================================================
+   每本手冊獨立文青紙感主題系統（B 雪嶺雲海藍棕 / C 冬日微光霜青 / D 巴黎春櫻晴藍）
+   classic 原版不套用任何覆寫，維持 100% 原始石板藍外觀
+   ========================================================================= */
+.handbook-theme-root[data-handbook-theme='alpine'] {
+  --ht-bg: linear-gradient(180deg, #D9E3E8 0%, #eaf0f4 16%, #f5f8fa 46%, #edf2f6 100%);
+  --ht-surface: #ffffff;
+  --ht-hero-bg: linear-gradient(135deg, #ffffff 0%, #f4f8fb 62%, #D9E3E8 100%);
+  --ht-hero-top-border: 3px solid #38516D;
+  --ht-hero-note-bg: transparent;
+  --ht-head-bg: linear-gradient(90deg, #38516D 0%, #446485 75%, #4C94BC 100%);
+  --ht-head-ink: #ffffff;
+  --ht-head-border-bottom: 2px solid #BC8565;
+  --ht-day-head-bg: #edf3f7;
+  --ht-day-head-ink: #24384f;
+  --ht-day-border: #c9d8e2;
+  --ht-border: #c9d8e2;
+  --ht-border-soft: #e3ecf1;
+  --ht-ink: #2c4157;
+  --ht-ink-strong: #1e3145;
+  --ht-ink-muted: #5a7794;
+  --ht-ink-subtle: #4C94BC;
+  --ht-primary: #38516D;
+  --ht-primary-text: #ffffff;
+  --ht-pill-active-bg: #BC8565;
+  --ht-pill-active-text: #ffffff;
+  --ht-accent: #BC8565;
+  --ht-timeline-line: #698FB3;
+  --ht-table-th-bg: #edf3f7;
+  --ht-table-th-ink: #38516D;
+  --ht-badge-ok-bg: #e5f1f8;
+  --ht-badge-ok-text: #27668a;
+  --ht-badge-ok-border: #4C94BC;
+  --ht-badge-todo-bg: #faf0e9;
+  --ht-badge-todo-text: #945d3f;
+  --ht-badge-todo-border: #BC8565;
+  --ht-shadow: 0 6px 20px rgba(56, 81, 109, 0.08);
+  --ht-photo-filter: contrast(104%) saturate(105%);
+}
+
+.handbook-theme-root[data-handbook-theme='frost'] {
+  --ht-bg: linear-gradient(180deg, #eff2f3 0%, #FCFEFC 28%, #f4f6f6 72%, #faf3eb 100%);
+  --ht-surface: #FCFEFC;
+  --ht-hero-bg: linear-gradient(135deg, #FCFEFC 0%, #f5f8f8 58%, #F9E8D6 100%);
+  --ht-hero-top-border: 3px solid #9BB7B7;
+  --ht-hero-note-bg: rgba(249, 232, 214, 0.38);
+  --ht-head-bg: linear-gradient(90deg, #8aa9aa 0%, #9BB7B7 55%, #9CABAF 100%);
+  --ht-head-ink: #FCFEFC;
+  --ht-head-border-bottom: 2px solid #F9E8D6;
+  --ht-day-head-bg: #f1f5f5;
+  --ht-day-head-ink: #2d3c40;
+  --ht-day-border: #D8DDDF;
+  --ht-border: #D8DDDF;
+  --ht-border-soft: #e8ecee;
+  --ht-ink: #3f5054;
+  --ht-ink-strong: #2d3c40;
+  --ht-ink-muted: #6c7f84;
+  --ht-ink-subtle: #6e8f90;
+  --ht-primary: #7c9b9b;
+  --ht-primary-text: #FCFEFC;
+  --ht-pill-active-bg: #9BB7B7;
+  --ht-pill-active-text: #FCFEFC;
+  --ht-accent: #d9b693;
+  --ht-timeline-line: #9CABAF;
+  --ht-table-th-bg: #eef2f3;
+  --ht-table-th-ink: #475a5e;
+  --ht-badge-ok-bg: #e7f0f0;
+  --ht-badge-ok-text: #446667;
+  --ht-badge-ok-border: #9BB7B7;
+  --ht-badge-todo-bg: #F9E8D6;
+  --ht-badge-todo-text: #73573d;
+  --ht-badge-todo-border: #e5caa9;
+  --ht-shadow: 0 8px 24px rgba(156, 171, 175, 0.16);
+  --ht-photo-filter: brightness(103%) saturate(88%) contrast(96%);
+}
+
+.handbook-theme-root[data-handbook-theme='paris'] {
+  --ht-bg: linear-gradient(180deg, #ecebf5 0%, #f8f7fb 36%, #fcf9fa 72%, #f4eaec 100%);
+  --ht-surface: #ffffff;
+  --ht-hero-bg: linear-gradient(135deg, #ffffff 0%, #f4f7fb 54%, #f4e6e8 100%);
+  --ht-hero-top-border: 3px solid #91BADA;
+  --ht-hero-note-bg: rgba(216, 192, 192, 0.22);
+  --ht-head-bg: linear-gradient(90deg, #77a4c9 0%, #91BADA 48%, #C7A8B0 100%);
+  --ht-head-ink: #ffffff;
+  --ht-head-border-bottom: 2px solid #D9D8E8;
+  --ht-day-head-bg: #f3f2f9;
+  --ht-day-head-ink: #2d3748;
+  --ht-day-border: #D9D8E8;
+  --ht-border: #D9D8E8;
+  --ht-border-soft: #ece8ef;
+  --ht-ink: #414c5e;
+  --ht-ink-strong: #2d3748;
+  --ht-ink-muted: #707d91;
+  --ht-ink-subtle: #6994b8;
+  --ht-primary: #7ea8cc;
+  --ht-primary-text: #ffffff;
+  --ht-pill-active-bg: #C7A8B0;
+  --ht-pill-active-text: #ffffff;
+  --ht-accent: #C7A8B0;
+  --ht-timeline-line: #A8B8C8;
+  --ht-table-th-bg: #f1f0f7;
+  --ht-table-th-ink: #4a5568;
+  --ht-badge-ok-bg: #ebf3fa;
+  --ht-badge-ok-text: #467499;
+  --ht-badge-ok-border: #91BADA;
+  --ht-badge-todo-bg: #f6eaec;
+  --ht-badge-todo-text: #855764;
+  --ht-badge-todo-border: #C7A8B0;
+  --ht-shadow: 0 8px 24px rgba(168, 184, 200, 0.18);
+  --ht-photo-filter: brightness(102%) saturate(96%);
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'],
+.handbook-theme-root[data-handbook-theme='frost'],
+.handbook-theme-root[data-handbook-theme='paris'] {
+  background: var(--ht-bg) !important;
+  color: var(--ht-ink);
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] #preview-modal-dialog,
+.handbook-theme-root[data-handbook-theme='frost'] #preview-modal-dialog,
+.handbook-theme-root[data-handbook-theme='paris'] #preview-modal-dialog {
+  background: transparent !important;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] .handbook-accordion-section,
+.handbook-theme-root[data-handbook-theme='frost'] .handbook-accordion-section,
+.handbook-theme-root[data-handbook-theme='paris'] .handbook-accordion-section {
+  background: var(--ht-surface) !important;
+  border: 1px solid var(--ht-border) !important;
+  border-radius: 8px !important;
+  box-shadow: var(--ht-shadow) !important;
+  margin-bottom: 12px !important;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] .handbook-accordion-section > summary,
+.handbook-theme-root[data-handbook-theme='frost'] .handbook-accordion-section > summary,
+.handbook-theme-root[data-handbook-theme='paris'] .handbook-accordion-section > summary {
+  background: var(--ht-head-bg) !important;
+  color: var(--ht-head-ink) !important;
+  border-bottom: var(--ht-head-border-bottom) !important;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] .handbook-accordion-section > summary .handbook-accordion-title,
+.handbook-theme-root[data-handbook-theme='frost'] .handbook-accordion-section > summary .handbook-accordion-title,
+.handbook-theme-root[data-handbook-theme='paris'] .handbook-accordion-section > summary .handbook-accordion-title {
+  font-family: 'Noto Serif TC', Georgia, serif !important;
+  letter-spacing: 0.08em;
+  color: var(--ht-head-ink) !important;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] .handbook-accordion-day,
+.handbook-theme-root[data-handbook-theme='frost'] .handbook-accordion-day,
+.handbook-theme-root[data-handbook-theme='paris'] .handbook-accordion-day {
+  border-color: var(--ht-day-border) !important;
+  border-radius: 6px !important;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] .handbook-accordion-day > summary,
+.handbook-theme-root[data-handbook-theme='frost'] .handbook-accordion-day > summary,
+.handbook-theme-root[data-handbook-theme='paris'] .handbook-accordion-day > summary {
+  background: var(--ht-day-head-bg) !important;
+  color: var(--ht-day-head-ink) !important;
+  border-left: 3px solid var(--ht-accent) !important;
+  border-bottom-color: var(--ht-border-soft) !important;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] .handbook-accordion-day > summary .handbook-accordion-title,
+.handbook-theme-root[data-handbook-theme='frost'] .handbook-accordion-day > summary .handbook-accordion-title,
+.handbook-theme-root[data-handbook-theme='paris'] .handbook-accordion-day > summary .handbook-accordion-title {
+  font-family: 'Noto Serif TC', Georgia, serif !important;
+  color: var(--ht-day-head-ink) !important;
+  letter-spacing: 0.04em;
+}
+
+/* 文青直式虛線時間軸（僅於 B / C / D 主題套用，對應圖 3 無框紙感時間軸） */
+.handbook-theme-root[data-handbook-theme='alpine'] .handbook-timeline-wrap,
+.handbook-theme-root[data-handbook-theme='frost'] .handbook-timeline-wrap,
+.handbook-theme-root[data-handbook-theme='paris'] .handbook-timeline-wrap {
+  border-left: 1.5px dashed var(--ht-timeline-line);
+  margin-left: 6px;
+  padding-left: 18px;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] .handbook-timeline-spot,
+.handbook-theme-root[data-handbook-theme='frost'] .handbook-timeline-spot,
+.handbook-theme-root[data-handbook-theme='paris'] .handbook-timeline-spot {
+  position: relative;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 2px 0 12px 0 !important;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--ht-border-soft) !important;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] .handbook-timeline-spot:last-child,
+.handbook-theme-root[data-handbook-theme='frost'] .handbook-timeline-spot:last-child,
+.handbook-theme-root[data-handbook-theme='paris'] .handbook-timeline-spot:last-child {
+  border-bottom: none !important;
+  margin-bottom: 0;
+  padding-bottom: 2px !important;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] .handbook-timeline-spot::before,
+.handbook-theme-root[data-handbook-theme='frost'] .handbook-timeline-spot::before,
+.handbook-theme-root[data-handbook-theme='paris'] .handbook-timeline-spot::before {
+  content: '';
+  position: absolute;
+  left: -24px;
+  top: 5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: var(--ht-accent);
+  border: 2px solid var(--ht-surface);
+  box-shadow: 0 0 0 1.2px var(--ht-accent);
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] table thead tr,
+.handbook-theme-root[data-handbook-theme='frost'] table thead tr,
+.handbook-theme-root[data-handbook-theme='paris'] table thead tr {
+  background: var(--ht-table-th-bg) !important;
+  color: var(--ht-table-th-ink) !important;
+}
+
+/* =========================================================================
+   全站套用：專案大廳 (#hub-view) 與 手冊編輯模式 (#generator-view / #studio-panel)
+   ========================================================================= */
+.handbook-theme-root[data-handbook-theme='alpine'] #hub-view,
+.handbook-theme-root[data-handbook-theme='frost'] #hub-view,
+.handbook-theme-root[data-handbook-theme='paris'] #hub-view,
+.handbook-theme-root[data-handbook-theme='alpine'] #generator-view,
+.handbook-theme-root[data-handbook-theme='frost'] #generator-view,
+.handbook-theme-root[data-handbook-theme='paris'] #generator-view {
+  background: transparent !important;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] #hub-view h1,
+.handbook-theme-root[data-handbook-theme='frost'] #hub-view h1,
+.handbook-theme-root[data-handbook-theme='paris'] #hub-view h1 {
+  font-family: 'Noto Serif TC', Georgia, serif;
+  color: var(--ht-ink-strong) !important;
+  letter-spacing: 0.04em;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] .hub-project-card,
+.handbook-theme-root[data-handbook-theme='frost'] .hub-project-card,
+.handbook-theme-root[data-handbook-theme='paris'] .hub-project-card,
+.handbook-theme-root[data-handbook-theme='alpine'] .hub-project-row,
+.handbook-theme-root[data-handbook-theme='frost'] .hub-project-row,
+.handbook-theme-root[data-handbook-theme='paris'] .hub-project-row {
+  background: var(--ht-surface) !important;
+  border-color: var(--ht-border) !important;
+  box-shadow: var(--ht-shadow) !important;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] #sticky-top-header,
+.handbook-theme-root[data-handbook-theme='frost'] #sticky-top-header,
+.handbook-theme-root[data-handbook-theme='paris'] #sticky-top-header {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border-bottom-color: var(--ht-border) !important;
+}
+
+/* 編輯頁 10 大章節手風琴面板 */
+.handbook-theme-root[data-handbook-theme='alpine'] #studio-panel details[data-sync-section],
+.handbook-theme-root[data-handbook-theme='frost'] #studio-panel details[data-sync-section],
+.handbook-theme-root[data-handbook-theme='paris'] #studio-panel details[data-sync-section] {
+  background: var(--ht-surface) !important;
+  border-color: var(--ht-border) !important;
+  box-shadow: var(--ht-shadow) !important;
+  border-radius: 8px !important;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] #studio-panel details[data-sync-section][open],
+.handbook-theme-root[data-handbook-theme='frost'] #studio-panel details[data-sync-section][open],
+.handbook-theme-root[data-handbook-theme='paris'] #studio-panel details[data-sync-section][open] {
+  border-color: var(--ht-accent) !important;
+  --tw-ring-color: var(--ht-border) !important;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] #studio-panel details[data-sync-section] > summary,
+.handbook-theme-root[data-handbook-theme='frost'] #studio-panel details[data-sync-section] > summary,
+.handbook-theme-root[data-handbook-theme='paris'] #studio-panel details[data-sync-section] > summary {
+  background: var(--ht-head-bg) !important;
+  color: var(--ht-head-ink) !important;
+  border-bottom: var(--ht-head-border-bottom) !important;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] #studio-panel details[data-sync-section] > summary .border-l-4,
+.handbook-theme-root[data-handbook-theme='frost'] #studio-panel details[data-sync-section] > summary .border-l-4,
+.handbook-theme-root[data-handbook-theme='paris'] #studio-panel details[data-sync-section] > summary .border-l-4 {
+  border-left-color: var(--ht-accent) !important;
+  font-family: 'Noto Serif TC', Georgia, serif !important;
+  letter-spacing: 0.05em;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] #studio-panel details[data-sync-section] > summary > span,
+.handbook-theme-root[data-handbook-theme='frost'] #studio-panel details[data-sync-section] > summary > span,
+.handbook-theme-root[data-handbook-theme='paris'] #studio-panel details[data-sync-section] > summary > span {
+  color: var(--ht-head-ink) !important;
+  opacity: 0.85;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] #studio-panel button.bg-\[\#c86d51\],
+.handbook-theme-root[data-handbook-theme='frost'] #studio-panel button.bg-\[\#c86d51\],
+.handbook-theme-root[data-handbook-theme='paris'] #studio-panel button.bg-\[\#c86d51\] {
+  background-color: var(--ht-primary) !important;
+  color: var(--ht-primary-text) !important;
+}
+
+.handbook-theme-root[data-handbook-theme='alpine'] #studio-panel button.bg-\[\#c86d51\]:hover,
+.handbook-theme-root[data-handbook-theme='frost'] #studio-panel button.bg-\[\#c86d51\]:hover,
+.handbook-theme-root[data-handbook-theme='paris'] #studio-panel button.bg-\[\#c86d51\]:hover {
+  filter: brightness(0.92);
+}
+
+/* Print (@media print) Dedicated Rules */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html,
+  body,
+  #root,
+  #app-shell,
+  #generator-view,
+  #app-main,
+  #app-grid,
+  #guide-panel,
+  #guide-scroll-viewport,
+  #guide-preview-container,
+  #preview-modal-overlay,
+  #preview-modal-dialog,
+  #preview-modal-body,
+  #guide-modal-preview-container {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #1c1917 !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print,
+  #hub-view,
+  #mini-nav,
+  #sticky-top-header,
+  #studio-panel,
+  #generatorActionBar {
+    display: none !important;
+  }
+
+  details,
+  .print-accordion {
+    display: block !important;
+    overflow: visible !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  /* 列印時無條件強制展開所有折疊區塊內容 */
+  .accordion-content,
+  .accordion-collapsed {
+    display: block !important;
+    visibility: visible !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .print-break-inside-avoid {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* 下載 PDF（A4 直式寬度小於 md 768px）時強制維持頁首雙欄：左邊資訊、右邊照片 */
+  .handbook-hero-literary {
+    display: grid !important;
+    grid-template-columns: 1.15fr 0.85fr !important;
+    gap: 16px !important;
+    align-items: center !important;
+  }
+
+  details > summary {
+    border-bottom: 1px solid #e7e5e4 !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  [contenteditable="true"] {
+    outline: none !important;
+    background: transparent !important;
+  }
+}
