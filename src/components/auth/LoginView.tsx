@@ -22,8 +22,10 @@ import {
   signInWithGoogle,
   signOutFirebaseGoogle,
   consumePendingGoogleRedirect,
+  preloadFirebaseAuthSdk,
   isFileProtocolEnv,
   isInAppWebViewEnv,
+  isStandalonePwaEnv,
 } from '../../services/firebaseAuth';
 
 const DEFAULT_POSTCARD_COVER =
@@ -95,6 +97,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
   const [pendingApprovalProfile, setPendingApprovalProfile] =
     useState<GoogleAuthProfile | null>(null);
   const [checkingApproval, setCheckingApproval] = useState<boolean>(false);
+  const [copiedCurrentUrl, setCopiedCurrentUrl] = useState<boolean>(false);
 
   const loginCardRef = useRef<HTMLDivElement>(null);
 
@@ -104,7 +107,23 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
   const isFileEnv = isFileProtocolEnv();
   const isWebViewEnv = isInAppWebViewEnv();
+  const isStandaloneEnv = isStandalonePwaEnv();
   const firebaseReady = isFirebaseAuthConfigured();
+
+  // 進入登入頁時立即背景預載 Firebase Auth SDK，讓手機 Safari 首次點擊登入即可同步開啟彈窗
+  useEffect(() => {
+    preloadFirebaseAuthSdk();
+  }, []);
+
+  const handleCopyCurrentUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedCurrentUrl(true);
+      window.setTimeout(() => setCopiedCurrentUrl(false), 2000);
+    } catch {
+      setErrorMsg(`請手動複製網址並於 Safari 開啟：${window.location.href}`);
+    }
+  };
 
   // 驗證 ?invite=<token>
   useEffect(() => {
@@ -672,6 +691,21 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     </p>
                   )}
 
+                  {!isFileEnv && isStandaloneEnv && (
+                    <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 space-y-1.5 leading-relaxed">
+                      <p>
+                        ℹ️ 偵測到手機主畫面「獨立網頁 App」模式，系統沙盒會阻擋 Google 登入。請改用 Safari / Chrome 開啟，或刪除桌面舊捷徑後重新加入主畫面（關閉「以網頁 App 開啟」）。
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleCopyCurrentUrl}
+                        className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer"
+                      >
+                        {copiedCurrentUrl ? '✓ 已複製網址，請貼到 Safari 開啟' : '複製網址到 Safari 開啟'}
+                      </button>
+                    </div>
+                  )}
+
                   <div
                     className="pt-3.5 space-y-2 text-xs leading-relaxed"
                     style={{
@@ -890,6 +924,20 @@ export const LoginView: React.FC<LoginViewProps> = ({
               <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
                 ℹ️ 偵測到 LINE / IG / FB 內建瀏覽器，若無法使用 Google 登入請點右上角「⋯」改以 Chrome / Safari 開啟。
               </p>
+            )}
+            {!isFileEnv && isStandaloneEnv && (
+              <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 space-y-1.5 leading-relaxed">
+                <p>
+                  ℹ️ 偵測到手機主畫面「獨立網頁 App」模式，系統沙盒會阻擋 Google 登入。請改用 Safari / Chrome 開啟，或刪除桌面舊捷徑後重新加入主畫面（關閉「以網頁 App 開啟」）。
+                </p>
+                <button
+                  type="button"
+                  onClick={handleCopyCurrentUrl}
+                  className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer"
+                >
+                  {copiedCurrentUrl ? '✓ 已複製網址，請貼到 Safari 開啟' : '複製網址到 Safari 開啟'}
+                </button>
+              </div>
             )}
 
             <div className="bg-amber-50/70 border border-amber-200/80 rounded-xl px-3.5 py-2.5 text-[11.5px] text-amber-950 leading-relaxed">
@@ -1140,6 +1188,20 @@ export const LoginView: React.FC<LoginViewProps> = ({
               <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
                 ℹ️ 偵測到 LINE / IG / FB 內建瀏覽器，若無法使用 Google 登入請點右上角「⋯」改以 Chrome / Safari 開啟。
               </p>
+            )}
+            {!isFileEnv && isStandaloneEnv && (
+              <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 space-y-1.5 leading-relaxed">
+                <p>
+                  ℹ️ 偵測到手機主畫面「獨立網頁 App」模式，系統沙盒會阻擋 Google 登入。請改用 Safari / Chrome 開啟，或刪除桌面舊捷徑後重新加入主畫面（關閉「以網頁 App 開啟」）。
+                </p>
+                <button
+                  type="button"
+                  onClick={handleCopyCurrentUrl}
+                  className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer"
+                >
+                  {copiedCurrentUrl ? '✓ 已複製網址，請貼到 Safari 開啟' : '複製網址到 Safari 開啟'}
+                </button>
+              </div>
             )}
           </div>
         </div>

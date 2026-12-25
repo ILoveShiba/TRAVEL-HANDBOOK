@@ -46,6 +46,27 @@ export function isInAppWebViewEnv(): boolean {
   }
 }
 
+/**
+ * 偵測是否為手機「加入主畫面」的獨立 Web App（Standalone PWA）模式
+ * iOS Standalone 模式下跨網域 OAuth Redirect 會跳至隔離的 SFSafariViewController，Popup 亦受沙盒限制
+ */
+export function isStandalonePwaEnv(): boolean {
+  try {
+    if (typeof window === 'undefined') return false;
+    const nav = window.navigator as any;
+    if (nav && nav.standalone === true) return true;
+    if (
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(display-mode: standalone)').matches
+    ) {
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 const FIREBASE_SDK_VERSION = '10.12.5';
 const PENDING_REDIRECT_FLAG = 'travel_google_auth_redirect_pending';
 
@@ -82,6 +103,23 @@ function injectScriptOnce(src: string): Promise<void> {
   });
 }
 
+/**
+ * 同步取得已載入完成的 Firebase Auth 實例（不經由 await，避免消耗 iOS Safari 點擊手勢時效）
+ */
+function getReadyFirebaseAuthSync(): any | null {
+  try {
+    if (typeof window === 'undefined' || !isFirebaseAuthConfigured()) return null;
+    const w = window as any;
+    if (w.firebase && typeof w.firebase.auth === 'function') {
+      if (!w.firebase.apps || w.firebase.apps.length === 0) {
+        w.firebase.initializeApp(getFirebaseWebConfig());
+      }
+      return w.firebase.auth();
+    }
+  } catch {}
+  return null;
+}
+
 async function ensureFirebaseAuthInstance(): Promise<any> {
   if (typeof window === 'undefined') {
     throw new Error('Browser environment required');
@@ -92,12 +130,9 @@ async function ensureFirebaseAuthInstance(): Promise<any> {
     );
   }
 
-  const w = window as any;
-  if (w.firebase && typeof w.firebase.auth === 'function') {
-    if (!w.firebase.apps || w.firebase.apps.length === 0) {
-      w.firebase.initializeApp(getFirebaseWebConfig());
-    }
-    return w.firebase.auth();
+  const readySync = getReadyFirebaseAuthSync();
+  if (readySync) {
+    return readySync;
   }
 
   if (!sdkLoadPromise) {
@@ -123,6 +158,16 @@ async function ensureFirebaseAuthInstance(): Promise<any> {
   }
 
   return sdkLoadPromise;
+}
+
+/**
+ * 在登入頁掛載時背景預載 Firebase Auth SDK，讓手機端首次點擊登入即可同步觸發 Popup
+ */
+export function preloadFirebaseAuthSdk(): void {
+  if (isFileProtocolEnv() || isInAppWebViewEnv() || !isFirebaseAuthConfigured()) {
+    return;
+  }
+  ensureFirebaseAuthInstance().catch(() => {});
 }
 
 function extractProfile(fbUser: any): GoogleAuthProfile {
@@ -184,8 +229,18 @@ export async function signInWithGoogle(): Promise<GoogleSignInResult> {
     };
   }
 
+  if (isStandalonePwaEnv()) {
+    return {
+      ok: false,
+      message:
+        '目前是從手機主畫面「獨立網頁 App」開啟，系統沙盒會阻擋 Google 登入回傳；請改用 Safari / Chrome 瀏覽器開啟，或刪除桌面舊捷徑後重新「加入主畫面」（並關閉「以網頁 App 開啟」）。',
+    };
+  }
+
   try {
-    const auth = await ensureFirebaseAuthInstance();
+    // 若 SDK 已透過背景預載完成，直接同步取得 auth 並立刻呼叫 signInWithPopup，確保不丟失 iOS Safari 點擊手勢
+    const readyAuth = getReadyFirebaseAuthSync();
+    const auth = readyAuth || (await ensureFirebaseAuthInstance());
     const fb = (window as any).firebase;
     const provider = new fb.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
@@ -204,7 +259,7 @@ export async function signInWithGoogle(): Promise<GoogleSignInResult> {
     const code = String(err?.code || '');
     if (code === 'auth/popup-blocked') {
       try {
-        const auth = await ensureFirebaseAuthInstance();
+        const auth = getReadyFirebaseAuthSync() || (await ensureFirebaseAuthInstance());
         const fb = (window as any).firebase;
         const provider = new fb.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
@@ -253,7 +308,11 @@ export async function consumePendingGoogleRedirect(): Promise<GoogleSignInResult
         message: 'Google 登入成功！',
       };
     }
-    return null;
+    return {
+      ok: false,
+      message:
+        '手機瀏覽器隱私防護阻擋了跨網域跳轉回傳，請再點擊一次「使用 Google 帳號登入」即可改以彈窗完成登入。',
+    };
   } catch (err: any) {
     const mapped = mapFirebaseAuthError(err);
     return { ok: false, message: mapped.message, cancelled: mapped.cancelled };
