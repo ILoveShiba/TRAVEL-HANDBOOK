@@ -68,6 +68,7 @@ jobs:
           cp index.html _site/index.html
           cp env-config.js _site/env-config.js
           if [ -f TravelGuideStudio.html ]; then cp TravelGuideStudio.html _site/TravelGuideStudio.html; fi
+          if [ -f manifest.json ]; then cp manifest.json _site/manifest.json; fi
           if [ -f public/manifest.json ]; then cp public/manifest.json _site/public/manifest.json; fi
           touch _site/.nojekyll
 
