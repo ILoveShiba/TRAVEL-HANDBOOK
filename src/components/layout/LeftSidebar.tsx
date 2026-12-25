@@ -5,6 +5,7 @@ import { fetchWhitelist, fetchWhitelistRequests } from '../../services/whitelist
 import { getPrimaryAdminEmail, isPrimaryAdminEmail } from '../../services/envConfig';
 import { getHandbookThemeConfig } from '../../services/handbookThemes';
 import { isStandalonePwaEnv } from '../../services/firebaseAuth';
+import { isMobileDeviceEnv } from '../../services/pwaInstall';
 
 export interface LeftSidebarProps {
   collapsed: boolean;
@@ -334,10 +335,10 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             : undefined
         }
       >
-        {onOpenDevicePairing && !isStandalonePwaEnv() && (
+        {onOpenDevicePairing && isMobileDeviceEnv() && !isStandalonePwaEnv() && (
           <button
             type="button"
-            title={isCollapsed ? '配對手機桌面 App' : undefined}
+            title={isCollapsed ? '建立桌面 APP' : undefined}
             onClick={() => {
               onOpenDevicePairing();
               onCloseMobile();
@@ -351,7 +352,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             }`}
           >
             <span>📱</span>
-            {!isCollapsed && <span className="truncate">配對手機桌面 App</span>}
+            {!isCollapsed && <span className="truncate">建立桌面 APP</span>}
           </button>
         )}
 

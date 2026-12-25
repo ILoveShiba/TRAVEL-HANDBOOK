@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- 手冊外框裁切 -->
+    <clipPath id="bookFullClip2">
+      <rect x="262" y="206" width="444" height="590" rx="34" />
+    </clipPath>
+    <!-- 藍色封面範圍裁切（讓虛線經過藍色手冊時自動變純白高對比） -->
+    <clipPath id="bookInsideClip2">
+      <rect x="262" y="206" width="444" height="590" rx="34" />
+    </clipPath>
+    <clipPath id="bookOutsideClip2">
+      <path d="M0,0 H1024 V1024 H0 Z M296,206 H672 A34,34 0 0 1 706,240 V762 A34,34 0 0 1 672,796 H296 A34,34 0 0 1 262,762 V240 A34,34 0 0 1 296,206 Z" clip-rule="evenodd" />
+    </clipPath>
+    <clipPath id="globeClip2">
+      <circle cx="514" cy="488" r="126" />
+    </clipPath>
+  </defs>
+
+  <!-- 1. 滿版純白背景 -->
+  <rect width="1024" height="1024" fill="#FFFFFF" />
+
+  <!-- 2. 暖陽金黃書籤帶（從手冊底部露出） -->
+  <polygon points="348,784 410,784 410,886 379,862 348,886" fill="#FFB800" />
+
+  <!-- 3. 晴空藍旅行手冊本體 + 鈷藍書背 -->
+  <g clip-path="url(#bookFullClip2)">
+    <rect x="262" y="206" width="444" height="590" rx="34" fill="#2CA9F2" />
+    <rect x="262" y="206" width="58" height="590" fill="#1D5CB2" />
+  </g>
+
+  <!-- 4. 白色背景上的暖陽黃飛行虛線軌跡 -->
+  <g clip-path="url(#bookOutsideClip2)">
+    <path
+      d="M 262 470 C 148 542, 158 684, 276 722 C 442 776, 610 694, 678 514"
+      fill="none"
+      stroke="#FFB800"
+      stroke-width="15"
+      stroke-linecap="round"
+      stroke-dasharray="24 24"
+    />
+  </g>
+
+  <!-- 5. 藍色手冊封面上的暖陽金黃虛線軌跡（高對比） -->
+  <g clip-path="url(#bookInsideClip2)">
+    <path
+      d="M 262 470 C 148 542, 158 684, 276 722 C 442 776, 610 694, 678 514"
+      fill="none"
+      stroke="#FFD43B"
+      stroke-width="15"
+      stroke-linecap="round"
+      stroke-dasharray="24 24"
+    />
+  </g>
+
+  <!-- 6. 封面中央 2D 扁平地球（鈷藍圓底 + 暖陽金黃經緯線，護照燙金質感） -->
+  <g>
+    <circle cx="514" cy="488" r="126" fill="#1D5CB2" />
+    <g clip-path="url(#globeClip2)" fill="none" stroke="#FFD026" stroke-width="16" stroke-linecap="round">
+      <line x1="514" y1="352" x2="514" y2="624" />
+      <ellipse cx="514" cy="488" rx="64" ry="126" />
+      <line x1="378" y1="488" x2="650" y2="488" />
+      <path d="M 390 426 Q 514 462 638 426" />
+      <path d="M 390 550 Q 514 514 638 550" />
+    </g>
+    <circle cx="514" cy="488" r="126" fill="none" stroke="#FFD026" stroke-width="17" />
+  </g>
+
+  <!-- 7. 右上角高彩度 2D 櫻花粉摺紙飛機（全粉色系三階摺面，在白底上銳利清晰） -->
+  <g>
+    <!-- 底摺補角（深玫粉） -->
+    <polygon points="682,484 714,414 746,430" fill="#B52256" />
+    <!-- 內摺立體面（莓果粉） -->
+    <polygon points="660,392 894,218 682,484" fill="#DC346C" />
+    <!-- 上翼（高彩度櫻花粉） -->
+    <polygon points="558,356 894,218 660,392" fill="#FF5C93" />
+    <!-- 下翼（亮粉紅，避免在白底隱形） -->
+    <polygon points="714,414 894,218 834,474" fill="#FF9BC0" />
+  </g>
+</svg>

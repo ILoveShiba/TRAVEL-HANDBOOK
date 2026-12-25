@@ -36,9 +36,6 @@ export const ThemeSettingsModal: React.FC = () => {
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <span>🎨 版面設定</span>
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              選定後將同步套用至大廳、左側選單、手冊編輯頁與唯讀預覽；分享網址則依分享當下的主題呈現。
-            </p>
           </div>
           <button
             type="button"

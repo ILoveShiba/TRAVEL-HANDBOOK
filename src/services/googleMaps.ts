@@ -108,3 +108,72 @@ export const buildGoogleMapsDirectionUrl = (
   return `https://www.google.com/maps/dir/?${params.toString()}`;
 };
 
+function safeDecodeMapSegment(raw: string): string {
+  const cleaned = String(raw || '').replace(/\+/g, ' ').trim();
+  if (!cleaned) return '';
+  try {
+    return decodeURIComponent(cleaned).trim();
+  } catch {
+    return cleaned;
+  }
+}
+
+/**
+ * 從既有的 Google Maps 導航網址解析起點與終點名稱（相容舊專案與範例專案）
+ */
+export const parseGoogleMapsRouteEndpoints = (
+  routeUrl?: string
+): { origin: string; destination: string } => {
+  const raw = (routeUrl || '').trim();
+  if (!raw) return { origin: '', destination: '' };
+
+  try {
+    const parsed = new URL(raw);
+    const qOrigin = (parsed.searchParams.get('origin') || '').trim();
+    const qDest = (parsed.searchParams.get('destination') || '').trim();
+    if (qOrigin || qDest) {
+      return { origin: qOrigin, destination: qDest };
+    }
+    const dirMatch = parsed.pathname.match(/\/maps\/dir\/([^/]+)\/([^/]+)/i);
+    if (dirMatch) {
+      return {
+        origin: safeDecodeMapSegment(dirMatch[1]),
+        destination: safeDecodeMapSegment(dirMatch[2]),
+      };
+    }
+    const qSearch = (parsed.searchParams.get('query') || '').trim();
+    if (qSearch) {
+      return { origin: '', destination: qSearch };
+    }
+  } catch {
+    const dirMatch = raw.match(/\/maps\/dir\/([^/?#]+)\/([^/?#]+)/i);
+    if (dirMatch) {
+      return {
+        origin: safeDecodeMapSegment(dirMatch[1]),
+        destination: safeDecodeMapSegment(dirMatch[2]),
+      };
+    }
+  }
+  return { origin: '', destination: '' };
+};
+
+/**
+ * 產生預覽顯示用的路線摘要文字：「從(起點)到(終點)」
+ */
+export const formatSpotRouteSummaryText = (
+  routeOrigin?: string,
+  routeDestination?: string,
+  routeUrl?: string
+): string => {
+  const parsed = parseGoogleMapsRouteEndpoints(routeUrl);
+  const origin = (routeOrigin || '').trim() || parsed.origin;
+  const destination = (routeDestination || '').trim() || parsed.destination;
+  if (origin && destination) {
+    return `從${origin}到${destination}`;
+  }
+  if (destination) {
+    return `前往${destination}`;
+  }
+  return '';
+};
+

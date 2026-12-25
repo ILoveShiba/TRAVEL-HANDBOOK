@@ -6,5 +6,19 @@
   "display": "standalone",
   "background_color": "#fafaf9",
   "theme_color": "#77a4c9",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
   "description": "雙模運行、支援離線單檔 HTML 匯出與雲端同步的旅行手冊產生器"
 }

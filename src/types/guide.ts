@@ -82,12 +82,14 @@ export interface HotelInfo {
 
 export interface SpotItem {
   id: string;
-  time: string;            // 例："14:00 - 16:00"
-  spot: string;            // 景點名稱
-  enableMapLink?: boolean; // 是否啟用自動轉 Google Maps 景點連結
-  trans: string;           // 交通形式說明
-  routeUrl: string;        // Google Maps Direction URL
-  note: string;            // 備註說明
+  time: string;              // 例："14:00 - 16:00"
+  spot: string;              // 景點名稱
+  enableMapLink?: boolean;   // 是否啟用自動轉 Google Maps 景點連結
+  trans: string;             // 交通形式說明
+  routeUrl: string;          // Google Maps Direction URL
+  routeOrigin?: string;      // 路線導航起點文字（供預覽頁顯示「從(起點)到(終點)」）
+  routeDestination?: string; // 路線導航終點文字
+  note: string;              // 備註說明
 }
 
 export interface DayPlan {

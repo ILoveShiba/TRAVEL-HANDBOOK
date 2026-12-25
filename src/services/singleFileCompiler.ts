@@ -5,6 +5,7 @@ import {
   ExchangeRateMode,
   HandbookThemeId,
 } from '../types/guide';
+import { formatSpotRouteSummaryText } from './googleMaps';
 
 function resolveExportTheme(raw?: string): HandbookThemeId {
   if (raw === 'alpine' || raw === 'frost' || raw === 'paris' || raw === 'gundam') return raw;
@@ -771,6 +772,9 @@ function buildStaticBodyHtml(
         s.enableMapLink && hasText(s.spot)
           ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.spot)
           : '';
+      const routeSummaryText = hasText(s.routeUrl)
+        ? formatSpotRouteSummaryText(s.routeOrigin, s.routeDestination, s.routeUrl)
+        : '';
       if (isLiterary) {
         html += '<div class="spot-item wq-stop">';
         if (hasText(s.time)) {
@@ -779,11 +783,30 @@ function buildStaticBodyHtml(
             renderStaticSpan('days.' + dIdx + '.spots.' + sIdx + '.time', s.time, '09:00 - 11:00') +
             '</div>';
         }
-        if (hasText(s.spot)) {
+        if (hasText(s.spot) || spotMap) {
+          html += '<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:2px 0 4px;">';
+          if (hasText(s.spot)) {
+            html +=
+              '<div class="wq-spot-name" style="margin:0;">' +
+              renderStaticSpan('days.' + dIdx + '.spots.' + sIdx + '.spot', s.spot, '景點名稱') +
+              '</div>';
+          }
+          if (spotMap) {
+            html +=
+              '<a class="wq-link" href="' + spotMap + '" target="_blank">查看景點地圖 ↗</a>';
+          }
+          html += '</div>';
+        }
+        if (hasText(s.routeUrl)) {
+          html += '<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 4px;">';
+          if (routeSummaryText) {
+            html += '<span class="wq-spot-meta" style="margin:0;font-weight:600;">' + escapeHtml(routeSummaryText) + '</span>';
+          }
           html +=
-            '<div class="wq-spot-name">' +
-            renderStaticSpan('days.' + dIdx + '.spots.' + sIdx + '.spot', s.spot, '景點名稱') +
-            '</div>';
+            '<a class="wq-link" href="' +
+            escapeHtml(s.routeUrl) +
+            '" target="_blank">路線導航 ↗</a>';
+          html += '</div>';
         }
         if (hasText(s.trans)) {
           html +=
@@ -797,25 +820,10 @@ function buildStaticBodyHtml(
             renderStaticSpan('days.' + dIdx + '.spots.' + sIdx + '.note', s.note, '行程備註與提醒') +
             '</div>';
         }
-        if (hasText(s.routeUrl) || spotMap) {
-          html += '<div class="wq-link-row">';
-          if (hasText(s.routeUrl)) {
-            html +=
-              '<a class="wq-link" href="' +
-              escapeHtml(s.routeUrl) +
-              '" target="_blank">查看 Google 路線 ↗</a>';
-          }
-          if (spotMap) {
-            html +=
-              '<a class="wq-link" href="' + spotMap + '" target="_blank">查看景點地圖 ↗</a>';
-          }
-          html += '</div>';
-        }
         html += '</div>';
       } else {
         html +=
-          '<div class="spot-item"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">';
-        html += '<div>';
+          '<div class="spot-item"><div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;">';
         if (hasText(s.time)) {
           html +=
             '<span class="badge">' +
@@ -828,15 +836,19 @@ function buildStaticBodyHtml(
             renderStaticSpan('days.' + dIdx + '.spots.' + sIdx + '.spot', s.spot, '景點名稱') +
             '</strong>';
         }
-        html += '</div><div style="display:flex;gap:8px;align-items:center;">';
         if (spotMap)
-          html += '<a class="map-link" href="' + spotMap + '" target="_blank">🗺️ 景點地圖</a>';
-        if (hasText(s.routeUrl))
+          html += '<a class="map-link" href="' + spotMap + '" target="_blank">🗺️ 查看景點地圖</a>';
+        html += '</div>';
+        if (hasText(s.routeUrl)) {
+          html += '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:13px;">';
+          if (routeSummaryText) {
+            html += '<span style="font-weight:600;color:#44403c;">' + escapeHtml(routeSummaryText) + '</span>';
+          }
           html +=
             '<a class="map-link" href="' +
             escapeHtml(s.routeUrl) +
-            '" target="_blank">🧭 導航路線</a>';
-        html += '</div></div>';
+            '" target="_blank">🧭 路線導航</a></div>';
+        }
         if (hasText(s.trans)) {
           html +=
             '<div style="font-size:13px;margin-top:6px;">🚇 交通：' +
@@ -2489,13 +2501,45 @@ export const compileToSingleHtml = (data: TravelGuideData): string => {
             return;
           }
           const spotMap = (s.enableMapLink && hasVal(s.spot)) ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.spot) : '';
+          let routeSummaryText = '';
+          if (hasVal(s.routeUrl)) {
+            let rO = (s.routeOrigin || '').trim();
+            let rD = (s.routeDestination || '').trim();
+            if (!rO && !rD) {
+              try {
+                const u = new URL(s.routeUrl);
+                rO = (u.searchParams.get('origin') || '').trim();
+                rD = (u.searchParams.get('destination') || '').trim();
+                if (!rO && !rD) {
+                  const m = u.pathname.match(/\\/maps\\/dir\\/([^/]+)\\/([^/]+)/i);
+                  if (m) {
+                    rO = decodeURIComponent(m[1].replace(/\\+/g, ' ')).trim();
+                    rD = decodeURIComponent(m[2].replace(/\\+/g, ' ')).trim();
+                  }
+                }
+              } catch (e) {}
+            }
+            if (rO && rD) routeSummaryText = '從' + rO + '到' + rD;
+            else if (rD) routeSummaryText = '前往' + rD;
+          }
           if (curTheme !== 'classic') {
             html += '<div class="spot-item wq-stop">';
             if (isEditMode || hasVal(s.time)) {
               html += '<div class="wq-time">' + renderSpan('days.' + dIdx + '.spots.' + sIdx + '.time', s.time, '09:00 - 11:00') + '</div>';
             }
-            if (isEditMode || hasVal(s.spot)) {
-              html += '<div class="wq-spot-name">' + renderSpan('days.' + dIdx + '.spots.' + sIdx + '.spot', s.spot, '景點名稱') + '</div>';
+            if (isEditMode || hasVal(s.spot) || spotMap) {
+              html += '<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:2px 0 4px;">';
+              if (isEditMode || hasVal(s.spot)) {
+                html += '<div class="wq-spot-name" style="margin:0;">' + renderSpan('days.' + dIdx + '.spots.' + sIdx + '.spot', s.spot, '景點名稱') + '</div>';
+              }
+              if (spotMap) html += '<a class="wq-link" href="' + spotMap + '" target="_blank">查看景點地圖 ↗</a>';
+              html += '</div>';
+            }
+            if (hasVal(s.routeUrl)) {
+              html += '<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 4px;">';
+              if (routeSummaryText) html += '<span class="wq-spot-meta" style="margin:0;font-weight:600;">' + esc(routeSummaryText) + '</span>';
+              html += '<a class="wq-link" href="' + esc(s.routeUrl) + '" target="_blank">路線導航 ↗</a>';
+              html += '</div>';
             }
             if (isEditMode || hasVal(s.trans)) {
               html += '<div class="wq-spot-meta">' + renderSpan('days.' + dIdx + '.spots.' + sIdx + '.trans', s.trans, '交通與乘車資訊') + '</div>';
@@ -2503,26 +2547,22 @@ export const compileToSingleHtml = (data: TravelGuideData): string => {
             if (isEditMode || hasVal(s.note)) {
               html += '<div class="wq-spot-meta">' + renderSpan('days.' + dIdx + '.spots.' + sIdx + '.note', s.note, '行程備註與提醒') + '</div>';
             }
-            if (hasVal(s.routeUrl) || spotMap) {
-              html += '<div class="wq-link-row">';
-              if (hasVal(s.routeUrl)) html += '<a class="wq-link" href="' + esc(s.routeUrl) + '" target="_blank">查看 Google 路線 ↗</a>';
-              if (spotMap) html += '<a class="wq-link" href="' + spotMap + '" target="_blank">查看景點地圖 ↗</a>';
-              html += '</div>';
-            }
             html += '</div>';
           } else {
-            html += '<div class="spot-item"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">';
-            html += '<div>';
+            html += '<div class="spot-item"><div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;">';
             if (isEditMode || hasVal(s.time)) {
               html += '<span class="badge">' + renderSpan('days.' + dIdx + '.spots.' + sIdx + '.time', s.time, '09:00 - 11:00') + '</span>';
             }
             if (isEditMode || hasVal(s.spot)) {
               html += '<strong>' + renderSpan('days.' + dIdx + '.spots.' + sIdx + '.spot', s.spot, '景點名稱') + '</strong>';
             }
-            html += '</div><div style="display:flex;gap:8px;align-items:center;">';
-            if (spotMap) html += '<a class="map-link" href="' + spotMap + '" target="_blank">🗺️ 景點地圖</a>';
-            if (hasVal(s.routeUrl)) html += '<a class="map-link" href="' + esc(s.routeUrl) + '" target="_blank">🧭 導航路線</a>';
-            html += '</div></div>';
+            if (spotMap) html += '<a class="map-link" href="' + spotMap + '" target="_blank">🗺️ 查看景點地圖</a>';
+            html += '</div>';
+            if (hasVal(s.routeUrl)) {
+              html += '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:13px;">';
+              if (routeSummaryText) html += '<span style="font-weight:600;color:#44403c;">' + esc(routeSummaryText) + '</span>';
+              html += '<a class="map-link" href="' + esc(s.routeUrl) + '" target="_blank">🧭 路線導航</a></div>';
+            }
             if (isEditMode || hasVal(s.trans)) {
               html += '<div style="font-size:13px;margin-top:6px;">🚇 交通：' + renderSpan('days.' + dIdx + '.spots.' + sIdx + '.trans', s.trans, '交通與乘車資訊') + '</div>';
             }

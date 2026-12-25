@@ -70,6 +70,8 @@ jobs:
           if [ -f TravelGuideStudio.html ]; then cp TravelGuideStudio.html _site/TravelGuideStudio.html; fi
           if [ -f manifest.json ]; then cp manifest.json _site/manifest.json; fi
           if [ -f public/manifest.json ]; then cp public/manifest.json _site/public/manifest.json; fi
+          if [ -f sw.js ]; then cp sw.js _site/sw.js; fi
+          if [ -d icons ]; then cp -r icons _site/icons; fi
           touch _site/.nojekyll
 
       - name: Setup Pages

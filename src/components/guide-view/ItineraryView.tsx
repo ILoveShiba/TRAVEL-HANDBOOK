@@ -14,6 +14,7 @@ import { Button } from '../common/Button';
 import {
   buildGoogleMapsSearchUrl,
   resolveHotelNameForDay,
+  formatSpotRouteSummaryText,
 } from '../../services/googleMaps';
 import { RouteGeneratorDialog } from '../studio/ItineraryPlanner/RouteGeneratorDialog';
 import { getHandbookThemeConfig } from '../../services/handbookThemes';
@@ -136,6 +137,13 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({ isEditable }) => {
                     const hasSpotName = Boolean(spot.spot && spot.spot.trim());
                     const hasTrans = Boolean(spot.trans && spot.trans.trim());
                     const hasNote = Boolean(spot.note && spot.note.trim());
+                    const routeSummaryText = spot.routeUrl
+                      ? formatSpotRouteSummaryText(
+                          spot.routeOrigin,
+                          spot.routeDestination,
+                          spot.routeUrl
+                        )
+                      : '';
 
                     if (isLiterary && !isEditable) {
                       const descLines = [
@@ -157,13 +165,56 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({ isEditable }) => {
                             </div>
                           )}
 
-                          {hasSpotName && (
-                            <h5
-                              className="font-serif font-bold text-[15px] mt-0.5 mb-1 leading-snug"
-                              style={{ color: 'var(--ht-ink-strong)' }}
-                            >
-                              {spot.spot.trim()}
-                            </h5>
+                          {(hasSpotName || (spot.enableMapLink && spotSearchUrl)) && (
+                            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 mt-0.5 mb-1">
+                              {hasSpotName && (
+                                <h5
+                                  className="font-serif font-bold text-[15px] leading-snug m-0"
+                                  style={{ color: 'var(--ht-ink-strong)' }}
+                                >
+                                  {spot.spot.trim()}
+                                </h5>
+                              )}
+                              {spot.enableMapLink && spotSearchUrl && (
+                                <a
+                                  href={spotSearchUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-block text-[12px] font-bold no-underline pb-0.5 transition-opacity hover:opacity-75 shrink-0"
+                                  style={{
+                                    color: 'var(--ht-ink-subtle)',
+                                    borderBottom: '1px solid var(--ht-ink-subtle)',
+                                  }}
+                                >
+                                  查看景點地圖 ↗
+                                </a>
+                              )}
+                            </div>
+                          )}
+
+                          {spot.routeUrl && (
+                            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 mb-1">
+                              {routeSummaryText && (
+                                <span
+                                  className="text-[12.5px] font-semibold leading-relaxed"
+                                  style={{ color: 'var(--ht-ink-muted)' }}
+                                >
+                                  {routeSummaryText}
+                                </span>
+                              )}
+                              <a
+                                href={spot.routeUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-block text-[12px] font-bold no-underline pb-0.5 transition-opacity hover:opacity-75 shrink-0"
+                                style={{
+                                  color: 'var(--ht-ink-subtle)',
+                                  borderBottom: '1px solid var(--ht-ink-subtle)',
+                                }}
+                              >
+                                路線導航 ↗
+                              </a>
+                            </div>
                           )}
 
                           {descLines.length > 0 && (
@@ -176,39 +227,6 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({ isEditable }) => {
                                   {line}
                                 </p>
                               ))}
-                            </div>
-                          )}
-
-                          {(spot.routeUrl || (spot.enableMapLink && spotSearchUrl)) && (
-                            <div className="flex flex-wrap items-center gap-3.5 mt-1.5">
-                              {spot.routeUrl && (
-                                <a
-                                  href={spot.routeUrl}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="inline-block text-[12px] font-bold no-underline pb-0.5 transition-opacity hover:opacity-75"
-                                  style={{
-                                    color: 'var(--ht-ink-subtle)',
-                                    borderBottom: '1px solid var(--ht-ink-subtle)',
-                                  }}
-                                >
-                                  查看 Google 路線 ↗
-                                </a>
-                              )}
-                              {spot.enableMapLink && spotSearchUrl && (
-                                <a
-                                  href={spotSearchUrl}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="inline-block text-[12px] font-bold no-underline pb-0.5 transition-opacity hover:opacity-75"
-                                  style={{
-                                    color: 'var(--ht-ink-subtle)',
-                                    borderBottom: '1px solid var(--ht-ink-subtle)',
-                                  }}
-                                >
-                                  查看景點地圖 ↗
-                                </a>
-                              )}
                             </div>
                           )}
                         </div>
@@ -248,95 +266,100 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({ isEditable }) => {
                                 />
                               </h5>
                             )}
-                          </div>
 
-                          {/* 地圖按鈕與編輯模式控制項 */}
-                          <div className="flex flex-wrap items-center gap-1.5">
                             {spot.enableMapLink && spotSearchUrl && (
                               <a
                                 href={spotSearchUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-900 bg-white px-2.5 py-1 rounded-lg border border-amber-200 shadow-2xs"
+                                className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-900 bg-white px-2.5 py-0.5 rounded-lg border border-amber-200 shadow-2xs shrink-0"
                               >
                                 <MapPin className="w-3.5 h-3.5" />
-                                景點地圖
+                                查看景點地圖
                               </a>
-                            )}
-
-                            {spot.routeUrl && (
-                              <a
-                                href={spot.routeUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 shadow-2xs"
-                              >
-                                <Navigation className="w-3.5 h-3.5" />
-                                Google 導航路線
-                              </a>
-                            )}
-
-                            {isEditable && (
-                              <div className="flex items-center gap-1 no-print">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    updateSpot(dayIndex, spot.id, {
-                                      enableMapLink: !spot.enableMapLink,
-                                    })
-                                  }
-                                  className={`text-[11px] font-semibold px-2 py-1 rounded-lg border cursor-pointer ${
-                                    spot.enableMapLink
-                                      ? 'bg-blue-600 text-white border-blue-600'
-                                      : 'bg-white text-stone-600 border-stone-300 hover:bg-stone-100'
-                                  }`}
-                                >
-                                  {spot.enableMapLink ? '☑ 自動轉地圖' : '☐ 自動轉地圖'}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setRouteTarget({
-                                      dayIndex,
-                                      spotId: spot.id,
-                                      origin: prevSpotName,
-                                      destination: spot.spot,
-                                    })
-                                  }
-                                  className="text-[11px] font-semibold px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300"
-                                >
-                                  📍 點我編輯可生成 Google 路線
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={spotIndex === 0}
-                                  onClick={() => moveSpot(dayIndex, spotIndex, 'UP')}
-                                  className="px-2 py-1 text-xs rounded border border-stone-300 bg-white hover:bg-stone-100 disabled:opacity-40"
-                                  title="上移"
-                                >
-                                  ⬆
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={spotIndex === day.spots.length - 1}
-                                  onClick={() => moveSpot(dayIndex, spotIndex, 'DOWN')}
-                                  className="px-2 py-1 text-xs rounded border border-stone-300 bg-white hover:bg-stone-100 disabled:opacity-40"
-                                  title="下移"
-                                >
-                                  ⬇
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => deleteSpot(dayIndex, spot.id)}
-                                  className="px-2 py-1 text-xs rounded border border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
-                                  title="刪除景點"
-                                >
-                                  ✕
-                                </button>
-                              </div>
                             )}
                           </div>
+
+                          {/* 編輯模式控制項 */}
+                          {isEditable && (
+                            <div className="flex flex-wrap items-center gap-1 no-print">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateSpot(dayIndex, spot.id, {
+                                    enableMapLink: !spot.enableMapLink,
+                                  })
+                                }
+                                className={`text-[11px] font-semibold px-2 py-1 rounded-lg border cursor-pointer ${
+                                  spot.enableMapLink
+                                    ? 'bg-blue-600 text-white border-blue-600'
+                                    : 'bg-white text-stone-600 border-stone-300 hover:bg-stone-100'
+                                }`}
+                              >
+                                {spot.enableMapLink ? '☑ 自動轉地圖' : '☐ 自動轉地圖'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setRouteTarget({
+                                    dayIndex,
+                                    spotId: spot.id,
+                                    origin: prevSpotName,
+                                    destination: spot.spot,
+                                  })
+                                }
+                                className="text-[11px] font-semibold px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300"
+                              >
+                                📍 點我編輯可生成路線導航
+                              </button>
+                              <button
+                                type="button"
+                                disabled={spotIndex === 0}
+                                onClick={() => moveSpot(dayIndex, spotIndex, 'UP')}
+                                className="px-2 py-1 text-xs rounded border border-stone-300 bg-white hover:bg-stone-100 disabled:opacity-40"
+                                title="上移"
+                              >
+                                ⬆
+                              </button>
+                              <button
+                                type="button"
+                                disabled={spotIndex === day.spots.length - 1}
+                                onClick={() => moveSpot(dayIndex, spotIndex, 'DOWN')}
+                                className="px-2 py-1 text-xs rounded border border-stone-300 bg-white hover:bg-stone-100 disabled:opacity-40"
+                                title="下移"
+                              >
+                                ⬇
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => deleteSpot(dayIndex, spot.id)}
+                                className="px-2 py-1 text-xs rounded border border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                                title="刪除景點"
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          )}
                         </div>
+
+                        {spot.routeUrl && (
+                          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-stone-700 mt-1 mb-1">
+                            {routeSummaryText && (
+                              <span className="font-semibold text-stone-700">
+                                {routeSummaryText}
+                              </span>
+                            )}
+                            <a
+                              href={spot.routeUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200 shadow-2xs shrink-0"
+                            >
+                              <Navigation className="w-3.5 h-3.5" />
+                              路線導航
+                            </a>
+                          </div>
+                        )}
 
                         {(isEditable || hasTrans || hasNote) && (
                           <div className="space-y-1.5 text-xs sm:text-sm text-stone-600 mt-2">

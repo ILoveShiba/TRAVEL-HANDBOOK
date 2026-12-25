@@ -315,7 +315,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
         </div>
 
         <p className="text-[11.5px] text-[#5a6a7e] leading-relaxed bg-[#f8fafc] border border-[#e2e8f0] rounded-lg px-3 py-2">
-          請至 Safari 開啟本網站並登入 → 點左側選單「<strong>📱 配對手機桌面 App</strong>」輸入上方 6 碼；或直接複製下方配對網址貼到 Safari 開啟。
+          請至 Safari 開啟本網站並登入 → 點左側選單「<strong>📱 建立桌面 APP</strong>」輸入上方 6 碼；或直接複製下方配對網址貼到 Safari 開啟。
         </p>
 
         <div className="flex flex-col gap-2">

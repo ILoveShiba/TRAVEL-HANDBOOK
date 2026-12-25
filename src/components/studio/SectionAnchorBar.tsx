@@ -27,18 +27,19 @@ export interface SectionAnchorBarProps {
   activeSectionId: string;
   onSelectSection: (sectionId: string) => void;
   onToggleAllSections?: () => void;
+  showCoEditTab?: boolean;
 }
 
 /**
  * 質感快速章節跳轉錨點列：
- * - 完全隱藏原生陽春橫向捲軸，支援滑鼠滾輪直接橫向捲動
- * - 左右兩側依捲動位置動態呈現磨砂漸層羽化遮罩與輕量圓形微箭頭 (‹ / ›)
- * - 目前編輯中的章節膠囊自動暖磚紅高亮並平滑置中，點擊自動以手風琴互斥展開目標章節
+ * - 手機端 (< md) 採方案 B 單章節分頁模式：2pt 微圓角分頁框、無遮字箭頭、自然橫向慣性滑動
+ * - 桌機端 (md+) 維持原本左右微箭頭與「⇅ 展開/收合」
  */
 export const SectionAnchorBar: React.FC<SectionAnchorBarProps> = ({
   activeSectionId,
   onSelectSection,
   onToggleAllSections,
+  showCoEditTab = false,
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -95,9 +96,25 @@ export const SectionAnchorBar: React.FC<SectionAnchorBarProps> = ({
     }
   };
 
+  const sectionsList: AnchorSectionItem[] = showCoEditTab
+    ? [
+        {
+          id: 'studio-sec-coedit',
+          syncId: 'sync-hero',
+          label: '🤝 共編設定',
+          literaryLabel: '共編設定',
+        },
+        ...STUDIO_ANCHOR_SECTIONS,
+      ]
+    : STUDIO_ANCHOR_SECTIONS;
+
   const handleJumpToSection = (item: AnchorSectionItem) => {
     onSelectSection(item.id);
     requestAnimationFrame(() => {
+      if (window.innerWidth < 768) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       const el = document.getElementById(item.id);
       if (el) {
         const headerEl = document.getElementById('sticky-top-header');
@@ -137,10 +154,10 @@ export const SectionAnchorBar: React.FC<SectionAnchorBarProps> = ({
             : 'bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-xl p-1 shadow-xs flex items-center gap-1'
         }
       >
-        {/* 可橫向滑動區域 ＋ 左右質感羽化漸層與微箭頭按鈕 */}
+        {/* 可橫向滑動區域（手機端隱藏遮字箭頭改自然滑動；桌機端保留微箭頭） */}
         <div className="relative flex-1 min-w-0">
           {canScrollLeft && (
-            <div className="absolute left-0 top-0 bottom-0 z-10 flex items-center bg-gradient-to-r from-white via-white/95 to-transparent pr-4 rounded-l-lg">
+            <div className="hidden md:flex absolute left-0 top-0 bottom-0 z-10 items-center bg-gradient-to-r from-white via-white/95 to-transparent pr-4 rounded-l-lg">
               <button
                 type="button"
                 onClick={() => scrollByDelta(-160)}
@@ -156,9 +173,9 @@ export const SectionAnchorBar: React.FC<SectionAnchorBarProps> = ({
             ref={scrollRef}
             onScroll={updateScrollIndicators}
             onWheel={handleWheel}
-            className="flex items-center gap-1 overflow-x-auto no-scrollbar px-0.5 scroll-smooth"
+            className="flex items-center gap-1.5 md:gap-1 overflow-x-auto no-scrollbar px-0.5 scroll-smooth"
           >
-            {STUDIO_ANCHOR_SECTIONS.map((navItem) => {
+            {sectionsList.map((navItem) => {
               const isCurrent = activeSectionId === navItem.id;
               const displayLabel = themeCfg.isLiterary
                 ? navItem.id === 'studio-sec-2' && isDomestic
@@ -175,15 +192,16 @@ export const SectionAnchorBar: React.FC<SectionAnchorBarProps> = ({
                   onClick={() => handleJumpToSection(navItem)}
                   className={`transition-all cursor-pointer whitespace-nowrap shrink-0 border ${
                     themeCfg.isLiterary
-                      ? 'px-3 py-1.5 rounded-[5px] text-[12px] font-semibold'
-                      : `px-2.5 py-1 rounded-lg text-[11.5px] font-bold ${
+                      ? 'px-3.5 py-2 md:px-3 md:py-1.5 text-[13.5px] md:text-[12px] font-bold md:font-semibold'
+                      : `px-3.5 py-2 md:px-2.5 md:py-1 text-[13.5px] md:text-[11.5px] font-bold ${
                           isCurrent
                             ? 'bg-[#c86d51] text-white border-[#c86d51] shadow-xs'
                             : 'bg-slate-50/80 hover:bg-slate-100 text-slate-700 border-slate-200/80 hover:border-slate-300'
                         }`
                   }`}
-                  style={
-                    themeCfg.isLiterary
+                  style={{
+                    borderRadius: '2pt',
+                    ...(themeCfg.isLiterary
                       ? isCurrent
                         ? {
                             backgroundColor: 'var(--ht-pill-active-bg)',
@@ -195,8 +213,8 @@ export const SectionAnchorBar: React.FC<SectionAnchorBarProps> = ({
                             color: 'var(--ht-ink-muted)',
                             borderColor: 'var(--ht-border)',
                           }
-                      : undefined
-                  }
+                      : undefined),
+                  }}
                 >
                   {displayLabel}
                 </button>
@@ -205,7 +223,7 @@ export const SectionAnchorBar: React.FC<SectionAnchorBarProps> = ({
           </div>
 
           {canScrollRight && (
-            <div className="absolute right-0 top-0 bottom-0 z-10 flex items-center justify-end bg-gradient-to-l from-white via-white/95 to-transparent pl-4 rounded-r-lg">
+            <div className="hidden md:flex absolute right-0 top-0 bottom-0 z-10 items-center justify-end bg-gradient-to-l from-white via-white/95 to-transparent pl-4 rounded-r-lg">
               <button
                 type="button"
                 onClick={() => scrollByDelta(160)}
@@ -218,9 +236,9 @@ export const SectionAnchorBar: React.FC<SectionAnchorBarProps> = ({
           )}
         </div>
 
-        {/* 固定右側的「展開/收合全部章節」分隔按鈕 */}
+        {/* 固定右側的「展開/收合全部章節」分隔按鈕（僅桌機 md+ 顯示） */}
         <div
-          className="pl-1 border-l border-slate-200 shrink-0"
+          className="hidden md:block pl-1 border-l border-slate-200 shrink-0"
           style={
             themeCfg.isLiterary
               ? { borderLeftColor: 'var(--ht-border-soft)' }

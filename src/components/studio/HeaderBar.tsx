@@ -54,11 +54,15 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      const inDesktop = menuRef.current && menuRef.current.contains(target);
+      const inMobile = mobileMenuRef.current && mobileMenuRef.current.contains(target);
+      if (!inDesktop && !inMobile) {
         setMoreMenuOpen(false);
       }
     };
@@ -131,15 +135,168 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     }
   };
 
+  const handleToggleCoEditing = async () => {
+    const nextVal = !isCoEditing;
+    if (!nextVal) {
+      const ok = await showAppConfirm(
+        '確定要關閉此專案的共同編輯嗎？\n\n關閉後將立即下架雲端共編房間，所有已加入的共編旅伴將自動退出並從大廳移除此專案（您的個人專案資料不受影響）。',
+        {
+          title: '🔒 關閉共同編輯確認',
+          confirmLabel: '確定關閉共編',
+          danger: true,
+        }
+      );
+      if (!ok) {
+        return;
+      }
+      await disableCoEditingForCurrentProject();
+      return;
+    }
+    if (isLegacyLongTripId(activeRoomId) || isSampleProjectId(activeRoomId)) {
+      const existingIds = projects.flatMap((p) => [
+        p.id,
+        p.roomId || '',
+        p.publicShareId || '',
+      ]);
+      const shortCode = generateShortTripCode(existingIds);
+      updateField('firebaseRoomId', shortCode);
+    }
+    updateField('isCoEditing', true);
+    saveCurrentProjectToHub();
+    if (onEnableCoEditing) {
+      onEnableCoEditing();
+    }
+  };
+
+  const renderMoreMenuDropdown = () => (
+    <div className="absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-50 text-slate-700 text-xs font-semibold">
+      {isUnsavedNewProject ? (
+        <>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="w-full text-left px-3.5 py-2.5 hover:bg-slate-100 flex items-center gap-2 cursor-pointer"
+          >
+            <span>📤 資料匯入 (JSON)</span>
+          </button>
+          <div className="my-1 border-t border-slate-100" />
+          <button
+            type="button"
+            onClick={handleClearProject}
+            className="w-full text-left px-3.5 py-2.5 hover:bg-rose-50 text-rose-600 font-bold flex items-center gap-2 cursor-pointer"
+          >
+            <span>🗑️ 清空本專案內容</span>
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={handleExportJson}
+          className="w-full text-left px-3.5 py-2.5 hover:bg-slate-100 flex items-center gap-2 cursor-pointer"
+        >
+          <span>📥 資料備份 (JSON)</span>
+        </button>
+      )}
+    </div>
+  );
+
   return (
     <header
       id="sticky-top-header"
       className="sticky top-0 z-40 bg-[#f4f6f8]/95 backdrop-blur-md border-b border-slate-300 shadow-sm no-print"
     >
-      {/* 第一層：頂部迷你導覽列 (#mini-nav) */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".json"
+        className="hidden"
+        onChange={handleImportJson}
+      />
+
+      {/* ==================== 手機版 (< md) 單列極簡頂部列 ==================== */}
+      <nav
+        className="md:hidden bg-[#0f172a] text-white px-2.5 py-2 border-b border-slate-800/80"
+        style={
+          themeCfg.isLiterary
+            ? {
+                background: themeCfg.headerBannerBg,
+                borderBottomColor: themeCfg.headerAccentBorder,
+              }
+            : undefined
+        }
+      >
+        <div className="flex items-center justify-between gap-1.5 min-h-[34px]">
+          <div className="flex items-center gap-1.5 shrink-0">
+            {onOpenMobileMenu && (
+              <button
+                type="button"
+                onClick={onOpenMobileMenu}
+                title="開啟側邊選單"
+                className="w-8 h-8 rounded-lg bg-black/20 hover:bg-black/30 border border-white/20 text-white text-sm font-bold inline-flex items-center justify-center cursor-pointer"
+              >
+                ☰
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => runGuarded(() => returnToHub())}
+              className="h-8 px-2.5 rounded-lg bg-black/20 hover:bg-black/30 border border-white/25 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+            >
+              ← 大廳
+            </button>
+          </div>
+
+          <div
+            className="flex-1 min-w-0 text-center text-[13.5px] font-extrabold truncate px-1 inline-flex items-center justify-center gap-1.5"
+            style={
+              themeCfg.isLiterary
+                ? { color: themeCfg.headerBannerTitle }
+                : { color: '#f4d068' }
+            }
+          >
+            {coEditActive && (
+              <span
+                title="共同編輯開啟中"
+                className="w-2 h-2 rounded-full bg-emerald-400 shrink-0 shadow-[0_0_0_2px_rgba(74,222,128,0.35)]"
+              />
+            )}
+            <span className="truncate">{guideTitle.trim() || '未命名新旅程'}</span>
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            {isProjectOwner && isFormallySaved && (
+              <button
+                type="button"
+                onClick={handleToggleCoEditing}
+                title={coEditActive ? '共同編輯開啟中（點擊關閉）' : '開啟共同編輯'}
+                className={`h-8 px-2 rounded-lg text-xs font-bold cursor-pointer inline-flex items-center gap-1 border whitespace-nowrap ${
+                  coEditActive
+                    ? 'bg-emerald-600 border-emerald-300/60 text-white'
+                    : 'bg-black/20 border-white/25 text-white'
+                }`}
+              >
+                <span>{coEditActive ? '👥 共編' : '🤝 共編'}</span>
+              </button>
+            )}
+
+            <div ref={mobileMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setMoreMenuOpen((v) => !v)}
+                className="h-8 px-2 rounded-lg bg-black/20 hover:bg-black/30 border border-white/25 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
+              >
+                <span>⚡</span>
+              </button>
+              {moreMenuOpen && renderMoreMenuDropdown()}
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* ==================== 桌機版 (md+) 雙層頂部列（維持原版不動） ==================== */}
       <nav
         id="mini-nav"
-        className="bg-[#0f172a] text-white px-4 py-1.5 border-b border-slate-800"
+        className="hidden md:block bg-[#0f172a] text-white px-4 py-1.5 border-b border-slate-800"
         style={
           themeCfg.isLiterary
             ? {
@@ -151,16 +308,6 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
       >
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 min-h-[26px]">
           <div className="flex items-center gap-2 min-w-0">
-            {onOpenMobileMenu && (
-              <button
-                type="button"
-                onClick={onOpenMobileMenu}
-                title="開啟側邊選單"
-                className="md:hidden bg-slate-800 hover:bg-slate-700 text-white px-2 py-1 rounded-lg text-xs font-bold cursor-pointer"
-              >
-                ☰
-              </button>
-            )}
             <button
               type="button"
               onClick={() => runGuarded(() => returnToHub())}
@@ -217,8 +364,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         </div>
       </nav>
 
-      {/* 第二層：精簡標題橫幅與主功能列 */}
-      <div className="max-w-7xl mx-auto px-3 pt-1.5 pb-1">
+      {/* 第二層（僅桌機 md+ 顯示）：精簡標題橫幅與主功能列 */}
+      <div className="hidden md:block max-w-7xl mx-auto px-3 pt-1.5 pb-1">
         <div
           className="bg-gradient-to-r from-[#0d1b2a] via-[#1b263b] to-[#0d1b2a] text-white px-3.5 py-2 rounded-lg flex flex-wrap items-center justify-between gap-2 shadow-xs"
           style={
@@ -248,41 +395,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             {isProjectOwner && isFormallySaved && (
               <button
                 type="button"
-                onClick={async () => {
-                  const nextVal = !isCoEditing;
-                  if (!nextVal) {
-                    const ok = await showAppConfirm(
-                      '確定要關閉此專案的共同編輯嗎？\n\n關閉後將立即下架雲端共編房間，所有已加入的共編旅伴將自動退出並從大廳移除此專案（您的個人專案資料不受影響）。',
-                      {
-                        title: '🔒 關閉共同編輯確認',
-                        confirmLabel: '確定關閉共編',
-                        danger: true,
-                      }
-                    );
-                    if (!ok) {
-                      return;
-                    }
-                    await disableCoEditingForCurrentProject();
-                    return;
-                  }
-                  if (
-                    isLegacyLongTripId(activeRoomId) ||
-                    isSampleProjectId(activeRoomId)
-                  ) {
-                    const existingIds = projects.flatMap((p) => [
-                      p.id,
-                      p.roomId || '',
-                      p.publicShareId || '',
-                    ]);
-                    const shortCode = generateShortTripCode(existingIds);
-                    updateField('firebaseRoomId', shortCode);
-                  }
-                  updateField('isCoEditing', true);
-                  saveCurrentProjectToHub();
-                  if (onEnableCoEditing) {
-                    onEnableCoEditing();
-                  }
-                }}
+                onClick={handleToggleCoEditing}
                 className={`px-3 py-1 rounded-md text-xs font-bold cursor-pointer inline-flex items-center gap-1 border transition-colors shadow-xs ${
                   coEditActive
                     ? 'bg-emerald-600 hover:bg-emerald-700 border-emerald-400 text-white'
@@ -292,14 +405,6 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 {coEditActive ? '👥 共同編輯開啟中' : '🤝 開啟共同編輯'}
               </button>
             )}
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".json"
-              className="hidden"
-              onChange={handleImportJson}
-            />
 
             {/* ⚡ 快捷功能收納選單：新建草稿時僅顯示「資料匯入 / 清空本專案內容」；建立儲存後僅顯示「資料備份」 */}
             <div ref={menuRef} className="relative">
@@ -311,45 +416,15 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 <span>⚡ 快捷功能</span>
               </button>
 
-              {moreMenuOpen && (
-                <div className="absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-50 text-slate-700 text-xs font-semibold">
-                  {isUnsavedNewProject ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="w-full text-left px-3.5 py-2 hover:bg-slate-100 flex items-center gap-2 cursor-pointer"
-                      >
-                        <span>📤 資料匯入 (JSON)</span>
-                      </button>
-                      <div className="my-1 border-t border-slate-100" />
-                      <button
-                        type="button"
-                        onClick={handleClearProject}
-                        className="w-full text-left px-3.5 py-2 hover:bg-rose-50 text-rose-600 font-bold flex items-center gap-2 cursor-pointer"
-                      >
-                        <span>🗑️ 清空本專案內容</span>
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={handleExportJson}
-                      className="w-full text-left px-3.5 py-2 hover:bg-slate-100 flex items-center gap-2 cursor-pointer"
-                    >
-                      <span>📥 資料備份 (JSON)</span>
-                    </button>
-                  )}
-                </div>
-              )}
+              {moreMenuOpen && renderMoreMenuDropdown()}
             </div>
           </div>
         </div>
       </div>
 
-      {/* 第三層：常駐置頂「快速章節跳轉錨點列」（🌟 基本 ~ 📝 備註 ＋ ⇅ 展開/收合） */}
+      {/* 第三層：常駐置頂「快速章節跳轉錨點列 / 手機單章節分頁列」 */}
       {anchorBar && (
-        <div className="max-w-4xl mx-auto px-3 sm:px-5">
+        <div className="max-w-4xl mx-auto px-2.5 md:px-5">
           {anchorBar}
         </div>
       )}

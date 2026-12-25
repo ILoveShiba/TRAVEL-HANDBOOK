@@ -16,6 +16,7 @@ import { CompanionSection } from './components/studio/CompanionSection';
 import { FlightSection } from './components/studio/FlightSection';
 import { HotelManager } from './components/studio/HotelManager';
 import { DayCard } from './components/studio/ItineraryPlanner/DayCard';
+import { MobileItineraryEditor } from './components/studio/ItineraryPlanner/MobileItineraryEditor';
 import { ShoppingManager } from './components/studio/ShoppingManager';
 import { CouponManager } from './components/studio/CouponManager';
 import { DocManager } from './components/studio/DocManager';
@@ -29,8 +30,10 @@ import { useGuideStore } from './store/useGuideStore';
 import { useAuthStore } from './store/useAuthStore';
 import { fetchBotExchangeRates } from './services/exchangeRates';
 import { getHandbookThemeConfig } from './services/handbookThemes';
+import { initPwaInstallListener } from './services/pwaInstall';
 import { useAutoSave } from './hooks/useAutoSave';
 import { useCloudSync } from './hooks/useCloudSync';
+import { useIsMobileViewport } from './hooks/useIsMobileViewport';
 
 const MainWorkspaceApp: React.FC = () => {
   const [dragDayIdx, setDragDayIdx] = useState<number | null>(null);
@@ -82,6 +85,7 @@ const MainWorkspaceApp: React.FC = () => {
   const currentUser = useAuthStore((s) => s.currentUser);
   const refreshCurrentUserAccess = useAuthStore((s) => s.refreshCurrentUserAccess);
   const reloadProjectsForUser = useGuideStore((s) => s.reloadProjectsForUser);
+  const syncAppThemeFromCloud = useGuideStore((s) => s.syncAppThemeFromCloud);
   const joinSharedRoomProject = useGuideStore((s) => s.joinSharedRoomProject);
 
   const activeView = useGuideStore((s) => s.activeView);
@@ -97,7 +101,16 @@ const MainWorkspaceApp: React.FC = () => {
   const saveCurrentProjectToHub = useGuideStore((s) => s.saveCurrentProjectToHub);
   const setPreviewModalOpen = useGuideStore((s) => s.setPreviewModalOpen);
   const appTheme = useGuideStore((s) => s.appTheme);
+  const ownerId = useGuideStore((s) => s.ownerId);
   const themeCfg = getHandbookThemeConfig(appTheme);
+  const isMobile = useIsMobileViewport();
+
+  const currentProjectMetaForHeader = projects.find((p) => p.id === currentProjectId);
+  const isCoEditOwnerActive = Boolean(
+    isCoEditing &&
+      !currentProjectMetaForHeader?.isSharedWithMe &&
+      (!ownerId || ownerId === currentUser?.userId)
+  );
 
   const prevDayIdsRef = useRef<Set<string>>(new Set(days.map((d) => d.id)));
   const prevProjectIdRef = useRef<string | null>(currentProjectId);
@@ -110,19 +123,30 @@ const MainWorkspaceApp: React.FC = () => {
   // 追蹤目前編輯中的章節以凸顯外框與錨點列高亮
   usePreviewSync(activeView, setActiveSectionId);
 
-  // 啟動與視窗聚焦時即時驗證白名單資格、管理者角色異動與停用狀態
+  // 啟動與視窗聚焦／切回前景時即時驗證白名單資格、停用狀態並同步跨平台最新主題設定
   useEffect(() => {
     if (!currentUser) {
       return;
     }
-    refreshCurrentUserAccess();
-    window.addEventListener('focus', refreshCurrentUserAccess);
-    const timer = window.setInterval(refreshCurrentUserAccess, 60000);
+    const syncOnActive = () => {
+      refreshCurrentUserAccess();
+      syncAppThemeFromCloud(currentUser.userId);
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        syncOnActive();
+      }
+    };
+    syncOnActive();
+    window.addEventListener('focus', syncOnActive);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    const timer = window.setInterval(syncOnActive, 60000);
     return () => {
-      window.removeEventListener('focus', refreshCurrentUserAccess);
+      window.removeEventListener('focus', syncOnActive);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.clearInterval(timer);
     };
-  }, [currentUser?.userId, currentUser?.role, refreshCurrentUserAccess]);
+  }, [currentUser?.userId, currentUser?.role, refreshCurrentUserAccess, syncAppThemeFromCloud]);
 
   // 已登入時若網址殘留 ?invite= 參數，自動清理
   useEffect(() => {
@@ -154,6 +178,7 @@ const MainWorkspaceApp: React.FC = () => {
 
   useEffect(() => {
     fetchBotExchangeRates(false).catch(() => {});
+    initPwaInstallListener();
   }, []);
 
   useEffect(() => {
@@ -186,6 +211,14 @@ const MainWorkspaceApp: React.FC = () => {
     }
   }, [activeView, currentProjectId]);
 
+  // 若在手機共編分頁關閉共編，自動退回基本資料分頁避免畫面空白
+  useEffect(() => {
+    if (activeSectionId === 'studio-sec-coedit' && !isCoEditOwnerActive) {
+      setActiveSectionId('studio-sec-0');
+      setOpenSections({ 'studio-sec-0': true });
+    }
+  }, [activeSectionId, isCoEditOwnerActive]);
+
   // 新增天數時自動展開該新建立的一天並收合其他天
   useEffect(() => {
     if (pendingExpandNewDayRef.current) {
@@ -214,16 +247,47 @@ const MainWorkspaceApp: React.FC = () => {
     onProceed();
   };
 
-  // 第一層章節手風琴互斥切換：打開某章節時自動收合其他章節
+  // 第一層章節手風琴互斥切換：打開某章節時自動收合其他章節（手機方案 B 焦點模式不允許全部關閉導致空白）
   const handleToggleSectionExclusive = (secId: string) => {
     setActiveSectionId(secId);
-    setOpenSections((prev) => (prev[secId] ? { ...prev, [secId]: false } : { [secId]: true }));
+    setOpenSections((prev) => {
+      if (isMobile) {
+        return { [secId]: true };
+      }
+      return prev[secId] ? { ...prev, [secId]: false } : { [secId]: true };
+    });
   };
 
   // 從頂部錨點列點擊某章節：自動互斥展開目標章節並收合其他章節
   const handleJumpSectionExclusive = (secId: string) => {
     setActiveSectionId(secId);
     setOpenSections({ [secId]: true });
+  };
+
+  const handleSaveCurrentProjectAction = async () => {
+    if (isSavingFab) return;
+    setIsSavingFab(true);
+    try {
+      const currentMeta = projects.find((p) => p.id === currentProjectId);
+      const coEditOn = Boolean(
+        isCoEditing ||
+          currentMeta?.isCoEditing ||
+          currentMeta?.isSharedWithMe
+      );
+      const saveRes = saveCurrentProjectToHub({ archiveSamplesIfNeeded: true });
+      if (saveRes.archivedSampleCount > 0) {
+        setSampleArchivedNoticeOpen(true);
+      }
+      if (coEditOn) {
+        const ok = await pushToCloud();
+        setFabSaveLabel(ok ? '✅ 已儲存同步' : '✅ 已存本機');
+      } else {
+        setFabSaveLabel('✅ 已儲存');
+      }
+      window.setTimeout(() => setFabSaveLabel(''), 2000);
+    } finally {
+      setIsSavingFab(false);
+    }
   };
 
   // 一鍵全部展開或全部收合所有章節
@@ -322,7 +386,7 @@ const MainWorkspaceApp: React.FC = () => {
         <div
           id="generator-view"
           style={{ display: activeView === 'generator' ? 'block' : 'none' }}
-          className="pb-20"
+          className="pb-28 md:pb-20"
         >
           <HeaderBar
             lastSavedAt={lastSavedAt || lastSyncedAt}
@@ -334,13 +398,14 @@ const MainWorkspaceApp: React.FC = () => {
                 activeSectionId={activeSectionId}
                 onSelectSection={handleJumpSectionExclusive}
                 onToggleAllSections={handleToggleAllSections}
+                showCoEditTab={isMobile && isCoEditOwnerActive}
               />
             }
           />
 
           <main id="app-main" className="mx-auto px-3 sm:px-5 pt-2.5 max-w-4xl">
             {/* 單欄專注編輯表單區 (#studio-panel) */}
-            <div id="studio-panel" className="no-print">
+            <div id="studio-panel" data-mobile-focus-mode="true" className="no-print">
               <form
                 id="guideForm"
                 key={currentProjectId || 'none'}
@@ -417,40 +482,46 @@ const MainWorkspaceApp: React.FC = () => {
                   </summary>
 
                   <div className="p-2.5">
-                    <div id="daysContainer">
-                      {days.map((day, idx) => (
-                        <DayCard
-                          key={day.id}
-                          day={day}
-                          dayIndex={idx}
-                          totalDays={days.length}
-                          isDayOpen={openDayId === day.id}
-                          onToggleDayOpen={() =>
-                            setOpenDayId((prev) => (prev === day.id ? null : day.id))
-                          }
-                          onDragStartDay={(fromIdx) => setDragDayIdx(fromIdx)}
-                          onDragOverDay={(toIdx) => {
-                            if (dragDayIdx !== null && dragDayIdx !== toIdx) {
-                              reorderDays(dragDayIdx, toIdx);
-                              setDragDayIdx(toIdx);
-                            }
-                          }}
-                          onDragEndDay={() => setDragDayIdx(null)}
-                        />
-                      ))}
-                    </div>
+                    {isMobile ? (
+                      <MobileItineraryEditor />
+                    ) : (
+                      <>
+                        <div id="daysContainer">
+                          {days.map((day, idx) => (
+                            <DayCard
+                              key={day.id}
+                              day={day}
+                              dayIndex={idx}
+                              totalDays={days.length}
+                              isDayOpen={openDayId === day.id}
+                              onToggleDayOpen={() =>
+                                setOpenDayId((prev) => (prev === day.id ? null : day.id))
+                              }
+                              onDragStartDay={(fromIdx) => setDragDayIdx(fromIdx)}
+                              onDragOverDay={(toIdx) => {
+                                if (dragDayIdx !== null && dragDayIdx !== toIdx) {
+                                  reorderDays(dragDayIdx, toIdx);
+                                  setDragDayIdx(toIdx);
+                                }
+                              }}
+                              onDragEndDay={() => setDragDayIdx(null)}
+                            />
+                          ))}
+                        </div>
 
-                    <button
-                      type="button"
-                      id="btnAddDay"
-                      onClick={() => {
-                        pendingExpandNewDayRef.current = true;
-                        addDay();
-                      }}
-                      className="bg-[#c86d51] hover:bg-[#b55e43] text-white px-2.5 py-1.5 rounded-md text-xs font-bold cursor-pointer"
-                    >
-                      + 新增天數
-                    </button>
+                        <button
+                          type="button"
+                          id="btnAddDay"
+                          onClick={() => {
+                            pendingExpandNewDayRef.current = true;
+                            addDay();
+                          }}
+                          className="bg-[#c86d51] hover:bg-[#b55e43] text-white px-2.5 py-1.5 rounded-md text-xs font-bold cursor-pointer"
+                        >
+                          + 新增天數
+                        </button>
+                      </>
+                    )}
                   </div>
                 </details>
 
@@ -483,36 +554,41 @@ const MainWorkspaceApp: React.FC = () => {
             </div>
           </main>
 
-          {/* 右下角懸浮操作列：「💾 儲存」（會員與共編訪客皆可使用）＋「👁️ 即時預覽」 */}
-          <div className="fixed bottom-5 right-5 z-40 no-print flex items-center gap-2">
+          {/* 手機版 (< md) 底部固定操作列：不再遮住表單最後一欄 */}
+          <div className="md:hidden fixed bottom-0 inset-x-0 z-40 no-print bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 pt-2.5 mobile-studio-dock-safe shadow-[0_-4px_16px_rgba(15,23,42,0.08)] flex items-center gap-2.5">
             <button
               type="button"
               disabled={isSavingFab}
-              onClick={async () => {
-                if (isSavingFab) return;
-                setIsSavingFab(true);
-                try {
-                  const currentMeta = projects.find((p) => p.id === currentProjectId);
-                  const coEditOn = Boolean(
-                    isCoEditing ||
-                      currentMeta?.isCoEditing ||
-                      currentMeta?.isSharedWithMe
-                  );
-                  const saveRes = saveCurrentProjectToHub({ archiveSamplesIfNeeded: true });
-                  if (saveRes.archivedSampleCount > 0) {
-                    setSampleArchivedNoticeOpen(true);
-                  }
-                  if (coEditOn) {
-                    const ok = await pushToCloud();
-                    setFabSaveLabel(ok ? '✅ 已儲存同步' : '✅ 已存本機');
-                  } else {
-                    setFabSaveLabel('✅ 已儲存');
-                  }
-                  window.setTimeout(() => setFabSaveLabel(''), 2000);
-                } finally {
-                  setIsSavingFab(false);
-                }
-              }}
+              onClick={handleSaveCurrentProjectAction}
+              className="flex-1 h-11 rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60 text-white text-[15px] font-extrabold shadow-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <span>
+                {isSavingFab ? '⏳ 儲存中...' : fabSaveLabel || '💾 儲存'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewModalOpen(true)}
+              className="flex-1 h-11 rounded-xl bg-[#c86d51] hover:bg-[#b55e43] text-white text-[15px] font-extrabold shadow-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              style={
+                themeCfg.isLiterary
+                  ? {
+                      backgroundColor: themeCfg.primaryBtnBg,
+                      color: themeCfg.primaryBtnText,
+                    }
+                  : undefined
+              }
+            >
+              <span>👁️ 即時預覽</span>
+            </button>
+          </div>
+
+          {/* 桌機版 (md+) 右下角懸浮操作列：「💾 儲存」＋「👁️ 即時預覽」 */}
+          <div className="hidden md:flex fixed bottom-5 right-5 z-40 no-print items-center gap-2">
+            <button
+              type="button"
+              disabled={isSavingFab}
+              onClick={handleSaveCurrentProjectAction}
               className="bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60 text-white px-4 py-2.5 rounded-full text-sm font-bold shadow-xl border border-emerald-400/50 inline-flex items-center gap-1.5 transition-all hover:scale-105 cursor-pointer"
             >
               <span>

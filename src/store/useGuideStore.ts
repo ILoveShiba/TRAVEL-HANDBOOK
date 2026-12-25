@@ -29,6 +29,11 @@ import {
 } from '../services/hubCloudSync';
 import { publishPublicReadOnlyGuide } from '../services/publicShare';
 import { checkGoogleAccountAccess } from '../services/whitelistService';
+import {
+  fetchCloudUserPreferences,
+  saveCloudUserAppTheme,
+  sanitizeHandbookThemeId,
+} from '../services/userPreferences';
 import { showAppAlert } from './useDialogStore';
 
 export const HUB_STORAGE_KEY = 'travel_projects_list';
@@ -36,17 +41,52 @@ export const GUIDE_PREFIX = 'guide_data_';
 export const TRASH_STORAGE_PREFIX = 'travel_projects_trash_';
 export const SAMPLE_AUTO_ARCHIVED_PREFIX = 'sample_auto_archived_';
 export const APP_THEME_STORAGE_KEY = 'app_global_handbook_theme_v1';
+export const APP_THEME_USER_PREFIX = 'app_handbook_theme_';
+export const APP_THEME_UPDATED_AT_PREFIX = 'app_handbook_theme_updated_at_';
 
-function loadSavedAppTheme(): HandbookThemeId {
+function readUserLocalTheme(userId?: string | null): HandbookThemeId | null {
+  if (!userId) return null;
+  try {
+    const raw =
+      typeof localStorage !== 'undefined'
+        ? localStorage.getItem(APP_THEME_USER_PREFIX + userId)
+        : null;
+    return sanitizeHandbookThemeId(raw);
+  } catch {
+    return null;
+  }
+}
+
+function readUserLocalThemeUpdatedAt(userId?: string | null): string {
+  if (!userId) return '';
+  try {
+    const raw =
+      typeof localStorage !== 'undefined'
+        ? localStorage.getItem(APP_THEME_UPDATED_AT_PREFIX + userId)
+        : null;
+    return raw ? raw.trim() : '';
+  } catch {
+    return '';
+  }
+}
+
+function readLegacyGlobalTheme(): HandbookThemeId | null {
   try {
     const raw =
       typeof localStorage !== 'undefined'
         ? localStorage.getItem(APP_THEME_STORAGE_KEY)
         : null;
-    if (raw === 'alpine' || raw === 'frost' || raw === 'paris' || raw === 'gundam') {
-      return raw;
-    }
-  } catch {}
+    return sanitizeHandbookThemeId(raw);
+  } catch {
+    return null;
+  }
+}
+
+function loadSavedAppThemeForUser(userId?: string | null): HandbookThemeId {
+  const userTheme = readUserLocalTheme(userId);
+  if (userTheme) return userTheme;
+  const legacyTheme = readLegacyGlobalTheme();
+  if (legacyTheme) return legacyTheme;
   return 'classic';
 }
 export const TRASH_RETENTION_DAYS = 10;
@@ -1695,9 +1735,10 @@ export interface GuideState extends TravelGuideData {
   isPreviewModalOpen: boolean;
   isThemeModalOpen: boolean;
 
-  // 左側選單切換大廳頁籤與全站版面主題
+  // 左側選單切換大廳頁籤與全站版面主題（跨平台雲端同步）
   setHubTab: (tab: HubNavTab) => void;
   setAppTheme: (theme: HandbookThemeId) => void;
+  syncAppThemeFromCloud: (targetUserId?: string) => Promise<void>;
   setThemeModalOpen: (open: boolean) => void;
 
   // 會員切換與全域設定連動 Actions
@@ -2077,7 +2118,7 @@ export const useGuideStore = create<GuideState>()((set, get) => {
     ...DEFAULT_SAMPLE_DATA,
     activeView: 'hub',
     hubTab: 'all',
-    appTheme: loadSavedAppTheme(),
+    appTheme: loadSavedAppThemeForUser(initialUserId),
     currentProjectId: null,
     isUnsavedNewProject: false,
     hasUnsavedDraftEdits: false,
@@ -2088,12 +2129,71 @@ export const useGuideStore = create<GuideState>()((set, get) => {
     isThemeModalOpen: false,
 
     setAppTheme: (theme) => {
-      const safeTheme: HandbookThemeId =
-        theme === 'alpine' || theme === 'frost' || theme === 'paris' || theme === 'gundam'
-          ? theme
-          : 'classic';
-      safeSetStorage(APP_THEME_STORAGE_KEY, safeTheme);
+      const safeTheme: HandbookThemeId = sanitizeHandbookThemeId(theme) || 'classic';
+      const nowIso = new Date().toISOString();
+      const user = useAuthStore.getState().currentUser;
+      if (user?.userId) {
+        safeSetStorage(APP_THEME_USER_PREFIX + user.userId, safeTheme);
+        safeSetStorage(APP_THEME_UPDATED_AT_PREFIX + user.userId, nowIso);
+        saveCloudUserAppTheme(user.userId, user.username || '', safeTheme, nowIso).catch(
+          () => {}
+        );
+      } else {
+        safeSetStorage(APP_THEME_STORAGE_KEY, safeTheme);
+      }
       set({ appTheme: safeTheme, handbookTheme: safeTheme });
+    },
+
+    syncAppThemeFromCloud: async (targetUserId) => {
+      const user = useAuthStore.getState().currentUser;
+      const uid = targetUserId || user?.userId || '';
+      if (!uid || uid.startsWith('guest_')) return;
+
+      const username = user && user.userId === uid ? user.username || '' : '';
+      const cloudRes = await fetchCloudUserPreferences(uid, username);
+      if (!cloudRes.ok) return;
+
+      // 若非同步期間使用者已登出或切換成其他帳號，放棄寫入
+      const latestUser = useAuthStore.getState().currentUser;
+      if (!latestUser || latestUser.userId !== uid) return;
+
+      const localUserTheme = readUserLocalTheme(uid);
+      const localUpdatedAt = readUserLocalThemeUpdatedAt(uid);
+      const localMs = localUpdatedAt ? Date.parse(localUpdatedAt) : 0;
+      const cloudMs = cloudRes.appThemeUpdatedAt
+        ? Date.parse(cloudRes.appThemeUpdatedAt)
+        : 0;
+
+      if (cloudRes.appTheme) {
+        const shouldAdoptCloud =
+          !localUpdatedAt ||
+          !Number.isFinite(localMs) ||
+          localMs <= 0 ||
+          (Number.isFinite(cloudMs) && cloudMs >= localMs);
+
+        if (shouldAdoptCloud) {
+          const effectiveTs = cloudRes.appThemeUpdatedAt || new Date().toISOString();
+          safeSetStorage(APP_THEME_USER_PREFIX + uid, cloudRes.appTheme);
+          safeSetStorage(APP_THEME_UPDATED_AT_PREFIX + uid, effectiveTs);
+          set({ appTheme: cloudRes.appTheme, handbookTheme: cloudRes.appTheme });
+        } else if (localUserTheme && localUpdatedAt) {
+          // 本機設定比雲端更新（例如離線時剛切完主題），回推至雲端
+          saveCloudUserAppTheme(uid, username, localUserTheme, localUpdatedAt).catch(
+            () => {}
+          );
+        }
+        return;
+      }
+
+      // 雲端尚無該使用者的主題紀錄：將現有本機設定（含舊版全瀏覽器設定）無痛遷移至雲端一次
+      const seedTheme = localUserTheme || readLegacyGlobalTheme();
+      if (seedTheme) {
+        const seedTs = localUpdatedAt || new Date().toISOString();
+        safeSetStorage(APP_THEME_USER_PREFIX + uid, seedTheme);
+        safeSetStorage(APP_THEME_UPDATED_AT_PREFIX + uid, seedTs);
+        set({ appTheme: seedTheme, handbookTheme: seedTheme });
+        saveCloudUserAppTheme(uid, username, seedTheme, seedTs).catch(() => {});
+      }
     },
 
     setThemeModalOpen: (open) => set({ isThemeModalOpen: open }),
@@ -2125,9 +2225,12 @@ export const useGuideStore = create<GuideState>()((set, get) => {
       clearPendingPublicGuidePushTimer();
       const userProjects = loadOrInitUserProjects(userId);
       const userTrash = loadAndPurgeUserTrash(userId);
+      const cachedUserTheme = readUserLocalTheme(userId) || 'classic';
       set({
         projects: userProjects,
         trashedProjects: userTrash,
+        appTheme: cachedUserTheme,
+        handbookTheme: cachedUserTheme,
         activeView: 'hub',
         currentProjectId: null,
         isUnsavedNewProject: false,

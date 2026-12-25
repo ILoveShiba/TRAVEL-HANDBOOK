@@ -31,8 +31,8 @@ export const SpotCard: React.FC<SpotCardProps> = ({
   onDragOverSpot,
   onDragEndSpot,
 }) => {
-  const defaultStart = previousSpotName.trim();
-  const defaultEnd = (spot.spot || '').trim();
+  const defaultStart = (spot.routeOrigin || '').trim() || previousSpotName.trim();
+  const defaultEnd = (spot.routeDestination || '').trim() || (spot.spot || '').trim();
   const [customMapStart, setCustomMapStart] = useState<string | null>(null);
   const [customMapEnd, setCustomMapEnd] = useState<string | null>(null);
   const [isDraggable, setIsDraggable] = useState(false);
@@ -51,10 +51,14 @@ export const SpotCard: React.FC<SpotCardProps> = ({
     if (start && end) {
       onUpdate({
         routeUrl: `https://www.google.com/maps/dir/${encodeURIComponent(start)}/${encodeURIComponent(end)}`,
+        routeOrigin: start,
+        routeDestination: end,
       });
     } else if (end) {
       onUpdate({
         routeUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(end)}`,
+        routeOrigin: '',
+        routeDestination: end,
       });
     } else {
       showAppAlert('請至少填寫「終點」或「景點名稱」！', {
@@ -255,16 +259,23 @@ export const SpotCard: React.FC<SpotCardProps> = ({
                 onClick={handleBuildMapUrl}
                 className="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-xs font-bold cursor-pointer whitespace-nowrap"
               >
-                ⚡ 生成
+                ⚡ 自動產生路線導航
               </button>
             </div>
-            <input
-              type="text"
-              value={spot.routeUrl}
-              onChange={(e) => onUpdate({ routeUrl: e.target.value })}
-              placeholder="生成的 Google 導航網址"
-              className="w-full mt-1 px-2 py-1 border border-slate-300 rounded text-[13px] leading-snug bg-white"
-            />
+            {spot.routeUrl?.trim() && (
+              <div className="mt-1.5 flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded px-2 py-1 text-[11.5px] font-semibold">
+                <span>✅ 已產生路線導航（將於預覽頁面自動顯示導航連結）</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onUpdate({ routeUrl: '', routeOrigin: '', routeDestination: '' })
+                  }
+                  className="text-rose-600 hover:text-rose-700 font-bold text-[11px] px-1.5 py-0.5 rounded bg-white border border-rose-200 cursor-pointer shrink-0"
+                >
+                  清除
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Note */}
