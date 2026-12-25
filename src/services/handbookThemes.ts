@@ -181,10 +181,46 @@ export const HANDBOOK_THEMES: HandbookThemeConfig[] = [
     primaryBtnBg: '#C83737',
     primaryBtnText: '#ffffff',
   },
+  {
+    id: 'champagne',
+    name: '深古銅香檳',
+    shortName: '深古銅香檳',
+    icon: '🥂',
+    desc: '深暖古銅 × 拉絲香檳金 × 絲綢象牙紙',
+    isLiterary: true,
+    swatches: ['#2E2620', '#7C6751', '#B6986A', '#D5BC91', '#FAF8F4'],
+    chartColors: {
+      transport: '#3D332B',
+      hotel: '#B6986A',
+      shopping: '#8F7656',
+      ticket: '#D4BE98',
+    },
+    topbarBg: 'linear-gradient(95deg, #2E2620 0%, #4A3D33 56%, #7C6751 100%)',
+    topbarTitleColor: '#F5E7CE',
+    topbarBorderColor: '#D5BC91',
+    sidebarBg: '#2A231E',
+    sidebarBorder: '#463A30',
+    sidebarTitleColor: '#F5E7CE',
+    sidebarActiveBg: '#B6986A',
+    sidebarActiveText: '#ffffff',
+    sidebarNewBtnBg: '#8F7656',
+    headerTopBg: 'linear-gradient(95deg, #261F1A 0%, #3E332B 58%, #6D5A47 100%)',
+    headerBannerBg: 'linear-gradient(95deg, #2E2620 0%, #4A3D33 56%, #7C6751 100%)',
+    headerBannerTitle: '#F5E7CE',
+    headerAccentBorder: '#D5BC91',
+    primaryBtnBg: '#B6986A',
+    primaryBtnText: '#ffffff',
+  },
 ];
 
 export function normalizeHandbookTheme(raw?: string | null): HandbookThemeId {
-  if (raw === 'alpine' || raw === 'frost' || raw === 'paris' || raw === 'gundam') {
+  if (
+    raw === 'alpine' ||
+    raw === 'frost' ||
+    raw === 'paris' ||
+    raw === 'gundam' ||
+    raw === 'champagne'
+  ) {
     return raw;
   }
   return 'classic';

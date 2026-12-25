@@ -1459,7 +1459,8 @@ function normalizeGuideData(
       raw.handbookTheme === 'alpine' ||
       raw.handbookTheme === 'frost' ||
       raw.handbookTheme === 'paris' ||
-      raw.handbookTheme === 'gundam'
+      raw.handbookTheme === 'gundam' ||
+      raw.handbookTheme === 'champagne'
         ? raw.handbookTheme
         : 'classic',
     createdAt:
@@ -2083,7 +2084,8 @@ export const useGuideStore = create<GuideState>()((set, get) => {
           frozenShareThemeRaw === 'alpine' ||
           frozenShareThemeRaw === 'frost' ||
           frozenShareThemeRaw === 'paris' ||
-          frozenShareThemeRaw === 'gundam'
+          frozenShareThemeRaw === 'gundam' ||
+          frozenShareThemeRaw === 'champagne'
             ? frozenShareThemeRaw
             : snapshot.handbookTheme || 'classic';
         publishPublicReadOnlyGuide(resolvedPubShareId, {
@@ -2592,7 +2594,8 @@ export const useGuideStore = create<GuideState>()((set, get) => {
           frozenShareThemeRaw === 'alpine' ||
           frozenShareThemeRaw === 'frost' ||
           frozenShareThemeRaw === 'paris' ||
-          frozenShareThemeRaw === 'gundam'
+          frozenShareThemeRaw === 'gundam' ||
+          frozenShareThemeRaw === 'champagne'
             ? frozenShareThemeRaw
             : updatedGuide.handbookTheme || 'classic';
         publishPublicReadOnlyGuide(pubShareId, {

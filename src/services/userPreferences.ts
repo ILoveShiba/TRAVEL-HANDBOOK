@@ -13,6 +13,7 @@ const VALID_THEMES: ReadonlySet<string> = new Set([
   'frost',
   'paris',
   'gundam',
+  'champagne',
 ]);
 
 export function sanitizeHandbookThemeId(raw?: string | null): HandbookThemeId | null {
