@@ -179,42 +179,6 @@ details > summary::-webkit-details-marker {
   --ht-photo-filter: contrast(104%) saturate(105%);
 }
 
-.handbook-theme-root[data-handbook-theme='frost'] {
-  --ht-bg: linear-gradient(180deg, #eff2f3 0%, #FCFEFC 28%, #f4f6f6 72%, #faf3eb 100%);
-  --ht-surface: #FCFEFC;
-  --ht-hero-bg: linear-gradient(135deg, #FCFEFC 0%, #f5f8f8 58%, #F9E8D6 100%);
-  --ht-hero-top-border: 3px solid #9BB7B7;
-  --ht-hero-note-bg: rgba(249, 232, 214, 0.38);
-  --ht-head-bg: linear-gradient(90deg, #8aa9aa 0%, #9BB7B7 55%, #9CABAF 100%);
-  --ht-head-ink: #FCFEFC;
-  --ht-head-border-bottom: 2px solid #F9E8D6;
-  --ht-day-head-bg: #f1f5f5;
-  --ht-day-head-ink: #2d3c40;
-  --ht-day-border: #D8DDDF;
-  --ht-border: #D8DDDF;
-  --ht-border-soft: #e8ecee;
-  --ht-ink: #3f5054;
-  --ht-ink-strong: #2d3c40;
-  --ht-ink-muted: #6c7f84;
-  --ht-ink-subtle: #6e8f90;
-  --ht-primary: #7c9b9b;
-  --ht-primary-text: #FCFEFC;
-  --ht-pill-active-bg: #9BB7B7;
-  --ht-pill-active-text: #FCFEFC;
-  --ht-accent: #d9b693;
-  --ht-timeline-line: #9CABAF;
-  --ht-table-th-bg: #eef2f3;
-  --ht-table-th-ink: #475a5e;
-  --ht-badge-ok-bg: #e7f0f0;
-  --ht-badge-ok-text: #446667;
-  --ht-badge-ok-border: #9BB7B7;
-  --ht-badge-todo-bg: #F9E8D6;
-  --ht-badge-todo-text: #73573d;
-  --ht-badge-todo-border: #e5caa9;
-  --ht-shadow: 0 8px 24px rgba(156, 171, 175, 0.16);
-  --ht-photo-filter: brightness(103%) saturate(88%) contrast(96%);
-}
-
 .handbook-theme-root[data-handbook-theme='paris'] {
   --ht-bg: linear-gradient(180deg, #ecebf5 0%, #f8f7fb 36%, #fcf9fa 72%, #f4eaec 100%);
   --ht-surface: #ffffff;
@@ -323,6 +287,80 @@ details > summary::-webkit-details-marker {
   --ht-badge-todo-border: #e2d5be;
   --ht-shadow: 0 8px 24px rgba(61, 51, 43, 0.08);
   --ht-photo-filter: contrast(103%) saturate(95%) sepia(6%);
+}
+
+/* 奶霜玫瑰拿鐵（乾燥玫瑰粉 #BD828D × 溫潤奶霜白 #FDF9FA × 暖可可墨 #362226） */
+.handbook-theme-root[data-handbook-theme='rose'] {
+  --ht-bg: linear-gradient(180deg, #f6e9eb 0%, #fdf9fa 26%, #faf2f3 72%, #f3e4e7 100%);
+  --ht-surface: #ffffff;
+  --ht-hero-bg: linear-gradient(135deg, #ffffff 0%, #fdf5f6 58%, #f4e1e4 100%);
+  --ht-hero-top-border: 3px solid #C2828D;
+  --ht-hero-note-bg: rgba(247, 232, 235, 0.55);
+  --ht-head-bg: linear-gradient(95deg, #9C626E 0%, #BD828D 55%, #D7A4AD 100%);
+  --ht-head-ink: #ffffff;
+  --ht-head-border-bottom: 2px solid #F2DADF;
+  --ht-day-head-bg: #f9eff1;
+  --ht-day-head-ink: #4a3237;
+  --ht-day-border: #e8d2d6;
+  --ht-border: #e8d2d6;
+  --ht-border-soft: #f3e4e7;
+  --ht-ink: #513b40;
+  --ht-ink-strong: #362226;
+  --ht-ink-muted: #8a6f75;
+  --ht-ink-subtle: #B56E7C;
+  --ht-primary: #B56E7C;
+  --ht-primary-text: #ffffff;
+  --ht-pill-active-bg: #B56E7C;
+  --ht-pill-active-text: #ffffff;
+  --ht-accent: #B56E7C;
+  --ht-timeline-line: #D5A3AC;
+  --ht-table-th-bg: #f9eff1;
+  --ht-table-th-ink: #4a3237;
+  --ht-badge-ok-bg: #f6e6e9;
+  --ht-badge-ok-text: #8c4e5b;
+  --ht-badge-ok-border: #D49FA9;
+  --ht-badge-todo-bg: #fdf4f5;
+  --ht-badge-todo-text: #9e6e78;
+  --ht-badge-todo-border: #ead1d6;
+  --ht-shadow: 0 8px 24px rgba(156, 98, 110, 0.09);
+  --ht-photo-filter: brightness(102%) saturate(96%);
+}
+
+/* 蜜桃奶杏（奶油蜜桃珊瑚 #E0917E × 暖杏白 #FFFBF9 × 焦糖棕 #3B2721） */
+.handbook-theme-root[data-handbook-theme='peach'] {
+  --ht-bg: linear-gradient(180deg, #fbece6 0%, #fffbf9 26%, #fdf3ee 72%, #f9e6dd 100%);
+  --ht-surface: #ffffff;
+  --ht-hero-bg: linear-gradient(135deg, #ffffff 0%, #fff6f1 58%, #fce3d7 100%);
+  --ht-hero-top-border: 3px solid #E08E79;
+  --ht-hero-note-bg: rgba(252, 236, 229, 0.6);
+  --ht-head-bg: linear-gradient(95deg, #C97463 0%, #E0917E 54%, #F2B5A2 100%);
+  --ht-head-ink: #ffffff;
+  --ht-head-border-bottom: 2px solid #FCE1D6;
+  --ht-day-head-bg: #fdf2ec;
+  --ht-day-head-ink: #4f342d;
+  --ht-day-border: #f0d6ca;
+  --ht-border: #f0d6ca;
+  --ht-border-soft: #f8e8e0;
+  --ht-ink: #573e37;
+  --ht-ink-strong: #3b2721;
+  --ht-ink-muted: #92746b;
+  --ht-ink-subtle: #D17A66;
+  --ht-primary: #D17A66;
+  --ht-primary-text: #ffffff;
+  --ht-pill-active-bg: #D9816D;
+  --ht-pill-active-text: #ffffff;
+  --ht-accent: #D17A66;
+  --ht-timeline-line: #E6A998;
+  --ht-table-th-bg: #fdf2ec;
+  --ht-table-th-ink: #4f342d;
+  --ht-badge-ok-bg: #fbe9e2;
+  --ht-badge-ok-text: #a45342;
+  --ht-badge-ok-border: #E5A291;
+  --ht-badge-todo-bg: #fff6f2;
+  --ht-badge-todo-text: #a87668;
+  --ht-badge-todo-border: #f2d7cb;
+  --ht-shadow: 0 8px 24px rgba(201, 116, 99, 0.09);
+  --ht-photo-filter: brightness(103%) saturate(102%);
 }
 
 .handbook-theme-root[data-handbook-theme]:not([data-handbook-theme='classic']) {

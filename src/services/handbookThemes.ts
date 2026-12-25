@@ -92,36 +92,6 @@ export const HANDBOOK_THEMES: HandbookThemeConfig[] = [
     primaryBtnText: '#ffffff',
   },
   {
-    id: 'frost',
-    name: '冬日微光霜青',
-    shortName: '冬日霜青',
-    icon: '❄️',
-    desc: '霧湖水青 × 霜雪白 × 燭光奶杏',
-    isLiterary: true,
-    swatches: ['#FCFEFC', '#9BB7B7', '#D8DDDF', '#F9E8D6', '#9CABAF'],
-    chartColors: {
-      transport: '#7c9b9b',
-      hotel: '#d9b693',
-      shopping: '#9BB7B7',
-      ticket: '#9CABAF',
-    },
-    topbarBg: 'linear-gradient(90deg, #7f9b9d 0%, #9BB7B7 60%, #9CABAF 100%)',
-    topbarTitleColor: '#FCFEFC',
-    topbarBorderColor: '#F9E8D6',
-    sidebarBg: '#557173',
-    sidebarBorder: '#6f8d8f',
-    sidebarTitleColor: '#F9E8D6',
-    sidebarActiveBg: '#F9E8D6',
-    sidebarActiveText: '#324447',
-    sidebarNewBtnBg: '#7d9e9e',
-    headerTopBg: 'linear-gradient(90deg, #627e80 0%, #7f9b9d 55%, #9CABAF 100%)',
-    headerBannerBg: 'linear-gradient(90deg, #7f9b9d 0%, #9BB7B7 60%, #9CABAF 100%)',
-    headerBannerTitle: '#FCFEFC',
-    headerAccentBorder: '#F9E8D6',
-    primaryBtnBg: '#7c9b9b',
-    primaryBtnText: '#FCFEFC',
-  },
-  {
     id: 'paris',
     name: '巴黎春櫻晴藍',
     shortName: '春櫻晴藍',
@@ -211,15 +181,76 @@ export const HANDBOOK_THEMES: HandbookThemeConfig[] = [
     primaryBtnBg: '#B6986A',
     primaryBtnText: '#ffffff',
   },
+  {
+    id: 'rose',
+    name: '奶霜玫瑰拿鐵',
+    shortName: '玫瑰拿鐵',
+    icon: '🌹',
+    desc: '乾燥玫瑰粉 × 溫潤奶霜白 × 暖可可墨',
+    isLiterary: true,
+    swatches: ['#9C626E', '#BD828D', '#D7A4AD', '#F7E8EB', '#FDF9FA'],
+    chartColors: {
+      transport: '#9C626E',
+      hotel: '#CE95A0',
+      shopping: '#E6BDC4',
+      ticket: '#7A545D',
+    },
+    topbarBg: 'linear-gradient(95deg, #9C626E 0%, #BD828D 55%, #D7A4AD 100%)',
+    topbarTitleColor: '#ffffff',
+    topbarBorderColor: '#F2DADF',
+    sidebarBg: '#5C3A42',
+    sidebarBorder: '#7A5059',
+    sidebarTitleColor: '#FCE9EC',
+    sidebarActiveBg: '#BD828D',
+    sidebarActiveText: '#ffffff',
+    sidebarNewBtnBg: '#B56E7C',
+    headerTopBg: 'linear-gradient(95deg, #87525D 0%, #AC727E 55%, #CC97A1 100%)',
+    headerBannerBg: 'linear-gradient(95deg, #9C626E 0%, #BD828D 55%, #D7A4AD 100%)',
+    headerBannerTitle: '#ffffff',
+    headerAccentBorder: '#F2DADF',
+    primaryBtnBg: '#B56E7C',
+    primaryBtnText: '#ffffff',
+  },
+  {
+    id: 'peach',
+    name: '蜜桃奶杏',
+    shortName: '蜜桃奶杏',
+    icon: '🍑',
+    desc: '奶油蜜桃珊瑚 × 暖杏白 × 焦糖棕',
+    isLiterary: true,
+    swatches: ['#C97463', '#E0917E', '#F2B5A2', '#FCECE5', '#FFFBF9'],
+    chartColors: {
+      transport: '#C97463',
+      hotel: '#E69E8C',
+      shopping: '#F5C6B5',
+      ticket: '#D8A985',
+    },
+    topbarBg: 'linear-gradient(95deg, #C97463 0%, #E0917E 54%, #F2B5A2 100%)',
+    topbarTitleColor: '#ffffff',
+    topbarBorderColor: '#FCE1D6',
+    sidebarBg: '#6B4239',
+    sidebarBorder: '#8B594E',
+    sidebarTitleColor: '#FFF0E8',
+    sidebarActiveBg: '#E0917E',
+    sidebarActiveText: '#ffffff',
+    sidebarNewBtnBg: '#D17A66',
+    headerTopBg: 'linear-gradient(95deg, #B56252 0%, #D3826F 55%, #E8A693 100%)',
+    headerBannerBg: 'linear-gradient(95deg, #C97463 0%, #E0917E 54%, #F2B5A2 100%)',
+    headerBannerTitle: '#ffffff',
+    headerAccentBorder: '#FCE1D6',
+    primaryBtnBg: '#D17A66',
+    primaryBtnText: '#ffffff',
+  },
 ];
 
 export function normalizeHandbookTheme(raw?: string | null): HandbookThemeId {
   if (
     raw === 'alpine' ||
-    raw === 'frost' ||
     raw === 'paris' ||
     raw === 'gundam' ||
-    raw === 'champagne'
+    raw === 'champagne' ||
+    raw === 'rose' ||
+    raw === 'peach'
   ) {
     return raw;
   }

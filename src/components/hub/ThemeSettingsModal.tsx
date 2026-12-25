@@ -27,8 +27,7 @@ export const ThemeSettingsModal: React.FC = () => {
       className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 no-print"
       onClick={() => setOpen(false)}
     >
-      <div
-        className="bg-white border border-slate-200 rounded-2xl max-w-3xl w-full max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden"
+      <div className="bg-white border border-slate-200 rounded-2xl max-w-3xl w-full max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50 shrink-0">
@@ -56,11 +55,10 @@ export const ThemeSettingsModal: React.FC = () => {
                   key={t.id}
                   type="button"
                   onClick={() => setAppTheme(t.id)}
-                  className={`w-full text-left rounded-xl overflow-hidden border-2 transition-all cursor-pointer flex flex-col ${
-                    selected
+                  className={`w-full text-left rounded-xl overflow-hidden border-2 transition-all cursor-pointer flex flex-col ${selected
                       ? 'border-slate-900 shadow-md ring-2 ring-slate-900/15'
                       : 'border-slate-200 hover:border-slate-400 shadow-2xs'
-                  }`}
+                    }`}
                 >
                   {/* 頁首漸層預覽條 */}
                   <div
@@ -85,11 +83,10 @@ export const ThemeSettingsModal: React.FC = () => {
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span
-                        className={`inline-flex items-center text-[11.5px] font-bold px-2.5 py-1 rounded-full leading-none ${
-                          selected
+                        className={`inline-flex items-center text-[11.5px] font-bold px-2.5 py-1 rounded-full leading-none ${selected
                             ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                             : 'bg-slate-100 text-slate-600 border border-slate-200'
-                        }`}
+                          }`}
                       >
                         {selected ? '✓ 目前使用中' : '點擊套用'}
                       </span>

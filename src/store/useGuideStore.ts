@@ -431,6 +431,7 @@ export const SAMPLE_PROJECT_IDS = new Set([
   'tokyo-2026',
   'sapporo-2026',
   'hcmc-2026',
+  'seoul-2026',
 ]);
 
 export function isSampleProjectId(projectId: string): boolean {
@@ -552,6 +553,18 @@ export const DEFAULT_PROJECTS: ProjectMeta[] = [
     updatedAt: '2026-03-22T11:50:00.000Z',
     cover:
       'https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: 'seoul-2026',
+    title: '(範例) 首爾聖水洞咖啡與花漾散策 4 日手冊',
+    tripType: 'international',
+    startDate: '2027-04-08',
+    endDate: '2027-04-11',
+    companions: '小安',
+    createdAt: '2026-12-25T15:50:00.000Z',
+    updatedAt: '2026-12-25T15:50:00.000Z',
+    cover:
+      'https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=900&q=80',
   },
 ];
 
@@ -1028,6 +1041,194 @@ const HCMC_SAMPLE_DATA: TravelGuideData = {
   buildTime: '2026-03-22T11:50:00.000Z',
 };
 
+const SEOUL_SAMPLE_DATA: TravelGuideData = {
+  ...DEFAULT_SAMPLE_DATA,
+  firebaseRoomId: 'seoul-2026',
+  tripType: 'international',
+  guideTitle: '(範例) 首爾聖水洞咖啡與花漾散策 4 日手冊',
+  guideSubtitle: '聖水洞選物咖啡與花漾散策 ｜ 04/08 (四) － 04/11 (日)',
+  guideSummary:
+    '• 早起逛聖水洞選物店、吃現烤鹽可頌，下午去漢南洞挑香氛與喝玫瑰拿鐵，傍晚到石村湖散步賞花拍照。\n• 採買退稅與熱門咖啡廳皆已標註路線導航與小提醒，記得隨身攜帶護照正本。',
+  companions: '小安',
+  startDate: '2027-04-08',
+  endDate: '2027-04-11',
+  coverUrl:
+    'https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=900&q=80',
+  flights: [
+    {
+      id: 'flight-seoul-in',
+      direction: 'outbound',
+      type: '去程航班',
+      date: '2027-04-08',
+      depTime: '07:45',
+      arrTime: '11:15',
+      time: '2027/04/08(四) 07:45 > 11:15',
+      flightNo: 'KE186 大韓航空',
+      dep: '桃園機場 T2',
+      arr: '仁川機場 T2',
+      amount: '11800',
+      currency: 'TWD',
+    },
+    {
+      id: 'flight-seoul-out',
+      direction: 'inbound',
+      type: '回程航班',
+      date: '2027-04-11',
+      depTime: '19:30',
+      arrTime: '21:10',
+      time: '2027/04/11(日) 19:30 > 21:10',
+      flightNo: 'KE187 大韓航空',
+      dep: '仁川機場 T2',
+      arr: '桃園機場 T2',
+      amount: '11400',
+      currency: 'TWD',
+    },
+  ],
+  flightInTime: '2027/04/08(四) 07:45 > 11:15',
+  flightInNo: 'KE186 大韓航空',
+  flightInDep: '桃園機場 T2',
+  flightInArr: '仁川機場 T2',
+  flightOutTime: '2027/04/11(日) 19:30 > 21:10',
+  flightOutNo: 'KE187 大韓航空',
+  flightOutDep: '仁川機場 T2',
+  flightOutArr: '桃園機場 T2',
+  hotels: [
+    {
+      id: 'hotel-seoul-1',
+      checkIn: '2027-04-08',
+      checkOut: '2027-04-11',
+      name: '聖水洞 L7 樂天設計飯店',
+      engName: 'L7 Seongsu by LOTTE',
+      address: '首爾特別市城東區聖水洞二街',
+      trans: '地鐵 2 號線聖水站 2 號出口步行 5 分鐘',
+      amount: '420000',
+      currency: 'KRW',
+    },
+  ],
+  days: [
+    {
+      id: 'day-seoul-1',
+      dayNumber: 1,
+      title: 'Day 1 (04/08 四)｜聖水洞選物甜點＆漢南洞香氛巡禮',
+      spots: [
+        {
+          id: 'spot-seoul-101',
+          time: '13:30 - 15:00',
+          spot: 'Cafe Onion 聖水店',
+          enableMapLink: true,
+          trans: '搭乘地鐵 2 號線至聖水站 2 號出口步行約 3 分鐘',
+          routeUrl:
+            'https://www.google.com/maps/dir/%E8%81%96%E6%B0%B4%E7%AB%992%E8%99%9F%E5%87%BA%E5%8F%A3/Cafe+Onion+%E8%81%96%E6%B0%B4%E5%BA%97',
+          routeOrigin: '聖水站 2 號出口',
+          routeDestination: 'Cafe Onion 聖水店',
+          note: '必點雪山麵包與冰拿鐵，建議先到二樓露台找採光好的位子拍照。',
+        },
+        {
+          id: 'spot-seoul-102',
+          time: '15:30 - 17:30',
+          spot: 'Tamburins 旗艦店 & 聖水選物街',
+          enableMapLink: true,
+          trans: '沿聖水洞主街散步約 8 分鐘',
+          routeUrl:
+            'https://www.google.com/maps/dir/Cafe+Onion+%E8%81%96%E6%B0%B4%E5%BA%97/Tamburins+%E8%81%96%E6%B0%B4',
+          routeOrigin: 'Cafe Onion 聖水店',
+          routeDestination: 'Tamburins 聖水',
+          note: '蛋形護手霜可現場退稅，記得帶護照正本。',
+        },
+      ],
+    },
+    {
+      id: 'day-seoul-2',
+      dayNumber: 2,
+      title: 'Day 2 (04/09 五)｜漢南洞咖啡與石村湖花漾散策',
+      spots: [
+        {
+          id: 'spot-seoul-201',
+          time: '11:00 - 13:30',
+          spot: '漢南洞選物街 & 玫瑰拿鐵午茶',
+          enableMapLink: true,
+          trans: '搭乘地鐵至漢江鎮站 3 號出口步行約 6 分鐘',
+          routeUrl:
+            'https://www.google.com/maps/dir/L7+Seongsu+by+LOTTE/%E6%BC%A2%E5%8D%97%E6%B4%9E',
+          routeOrigin: '聖水洞 L7 樂天設計飯店',
+          routeDestination: '漢南洞',
+          note: '探訪人氣設計師品牌與巷弄咖啡館，午後光線最適合拍街景。',
+        },
+        {
+          id: 'spot-seoul-202',
+          time: '15:30 - 18:00',
+          spot: '石村湖櫻花步道 & 樂天世界塔',
+          enableMapLink: true,
+          trans: '搭地鐵 2 號線至蠶室站 2 號出口步行 5 分鐘',
+          routeUrl:
+            'https://www.google.com/maps/dir/%E6%BC%A2%E5%8D%97%E6%B4%9E/%E7%9F%B3%E6%9D%91%E6%B9%96',
+          routeOrigin: '漢南洞',
+          routeDestination: '石村湖',
+          note: '環湖散步欣賞花海與湖畔夕陽，傍晚可順遊樂天世界購物城晚餐。',
+        },
+      ],
+    },
+  ],
+  shopping: [
+    {
+      id: 'shop-seoul-1',
+      cat: 'Tamburins 蛋形護手霜',
+      desc: '聖水洞旗艦店購買，出示護照滿額可現場退稅。',
+      amount: '32000',
+      currency: 'KRW',
+      purchased: true,
+    },
+    {
+      id: 'shop-seoul-2',
+      cat: 'Olive Young 面膜與唇釉',
+      desc: '明洞旗艦店 2F 品項最齊全，可一次湊足退稅門檻。',
+      amount: '68000',
+      currency: 'KRW',
+      purchased: false,
+    },
+    {
+      id: 'shop-seoul-3',
+      cat: '聖水洞現烤鹽可頌禮盒',
+      desc: '每日限量出爐，建議下午 3 點前排隊購買。',
+      amount: '500',
+      currency: 'TWD',
+      purchased: false,
+    },
+  ],
+  coupons: [
+    {
+      id: 'coupon-seoul-1',
+      title: '💄 Olive Young 外國旅客滿額退稅與折扣券',
+      url: 'https://global.oliveyoung.com/',
+      desc: '• 結帳出示護照滿 15,000 韓元即可辦理現場免稅／退稅。',
+    },
+  ],
+  docs: [
+    {
+      id: 'doc-seoul-1',
+      title: 'AREX 仁川機場快線直達車電子車票',
+      note: '抵達仁川 T2 後依指標至 B1 交通中心掃碼進站，直達首爾站約 51 分鐘。',
+      linkUrl: '',
+      amount: '11000',
+      currency: 'KRW',
+    },
+    {
+      id: 'doc-seoul-2',
+      title: 'WOWPASS 韓國交通消費卡預約憑證',
+      note: '機場或飯店大廳機台掃描領卡，可直接使用台幣／韓元儲值。',
+      linkUrl: 'https://www.wowpass.io/',
+      amount: '5000',
+      currency: 'KRW',
+    },
+  ],
+  generalNote:
+    '• 韓國插座為 220V 雙圓孔（豬鼻子接頭），需攜帶歐規／韓規轉接頭。\n• 在韓國查步道路線建議搭配 Naver Map 或 KakaoMap，定位比 Google 地圖更精準。\n• 購物退稅與飯店入住皆需出示護照正本。',
+  expenseTargetCurrency: 'TWD',
+  expenseRateMode: 'cash',
+  createdAt: '2026-12-25T15:50:00.000Z',
+  buildTime: '2026-12-25T15:50:00.000Z',
+};
+
 export const createBlankGuideData = (projectId = '', userId = getActiveUserId()): TravelGuideData => ({
   firebaseDbUrl: getGlobalFirebaseUrlForUser(userId),
   firebaseRoomId: projectId,
@@ -1457,10 +1658,11 @@ function normalizeGuideData(
     expenseRateMode: raw.expenseRateMode === 'cash' ? 'cash' : 'spot',
     handbookTheme:
       raw.handbookTheme === 'alpine' ||
-      raw.handbookTheme === 'frost' ||
       raw.handbookTheme === 'paris' ||
       raw.handbookTheme === 'gundam' ||
-      raw.handbookTheme === 'champagne'
+      raw.handbookTheme === 'champagne' ||
+      raw.handbookTheme === 'rose' ||
+      raw.handbookTheme === 'peach'
         ? raw.handbookTheme
         : 'classic',
     createdAt:
@@ -1593,6 +1795,7 @@ function loadOrInitUserProjects(userId: string): ProjectMeta[] {
             'tokyo-2026': DEFAULT_SAMPLE_DATA,
             'sapporo-2026': SAPPORO_SAMPLE_DATA,
             'hcmc-2026': HCMC_SAMPLE_DATA,
+            'seoul-2026': SEOUL_SAMPLE_DATA,
           };
           const sampleMetaMap: Record<string, ProjectMeta> = {};
           DEFAULT_PROJECTS.forEach((m) => {
@@ -1704,7 +1907,7 @@ function loadOrInitUserProjects(userId: string): ProjectMeta[] {
     } catch {}
   }
 
-  // 新會員（尚無任何個人專案）預設初始化三大示範專案至其個人空間
+  // 新會員（尚無任何個人專案）預設初始化四大示範專案至其個人空間
   safeSetStorage(
     getGuideKeyForUser(userId, 'tokyo-2026'),
     JSON.stringify(DEFAULT_SAMPLE_DATA)
@@ -1716,6 +1919,10 @@ function loadOrInitUserProjects(userId: string): ProjectMeta[] {
   safeSetStorage(
     getGuideKeyForUser(userId, 'hcmc-2026'),
     JSON.stringify(HCMC_SAMPLE_DATA)
+  );
+  safeSetStorage(
+    getGuideKeyForUser(userId, 'seoul-2026'),
+    JSON.stringify(SEOUL_SAMPLE_DATA)
   );
   safeSetStorage(userHubKey, JSON.stringify(DEFAULT_PROJECTS));
   return [...DEFAULT_PROJECTS];
@@ -2082,10 +2289,11 @@ export const useGuideStore = create<GuideState>()((set, get) => {
         const frozenShareTheme: HandbookThemeId =
           frozenShareThemeRaw === 'classic' ||
           frozenShareThemeRaw === 'alpine' ||
-          frozenShareThemeRaw === 'frost' ||
           frozenShareThemeRaw === 'paris' ||
           frozenShareThemeRaw === 'gundam' ||
-          frozenShareThemeRaw === 'champagne'
+          frozenShareThemeRaw === 'champagne' ||
+          frozenShareThemeRaw === 'rose' ||
+          frozenShareThemeRaw === 'peach'
             ? frozenShareThemeRaw
             : snapshot.handbookTheme || 'classic';
         publishPublicReadOnlyGuide(resolvedPubShareId, {
@@ -2592,10 +2800,11 @@ export const useGuideStore = create<GuideState>()((set, get) => {
         const frozenShareTheme: HandbookThemeId =
           frozenShareThemeRaw === 'classic' ||
           frozenShareThemeRaw === 'alpine' ||
-          frozenShareThemeRaw === 'frost' ||
           frozenShareThemeRaw === 'paris' ||
           frozenShareThemeRaw === 'gundam' ||
-          frozenShareThemeRaw === 'champagne'
+          frozenShareThemeRaw === 'champagne' ||
+          frozenShareThemeRaw === 'rose' ||
+          frozenShareThemeRaw === 'peach'
             ? frozenShareThemeRaw
             : updatedGuide.handbookTheme || 'classic';
         publishPublicReadOnlyGuide(pubShareId, {
@@ -3372,6 +3581,7 @@ export const useGuideStore = create<GuideState>()((set, get) => {
         'tokyo-2026': DEFAULT_SAMPLE_DATA,
         'sapporo-2026': SAPPORO_SAMPLE_DATA,
         'hcmc-2026': HCMC_SAMPLE_DATA,
+        'seoul-2026': SEOUL_SAMPLE_DATA,
       };
 
       const deletedAt = new Date().toISOString();

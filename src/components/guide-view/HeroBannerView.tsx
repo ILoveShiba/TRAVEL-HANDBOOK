@@ -35,10 +35,11 @@ export const HeroBannerView: React.FC<HeroBannerViewProps> = ({ isEditable }) =>
         : startDate || 'TRAVEL JOURNAL';
     const kickerMap: Record<string, string> = {
       alpine: 'ALPINE JOURNAL · TRAVEL EDITION',
-      frost: 'WINTER HYGGE · TRAVEL EDITION',
       paris: 'PRINTEMPS JOURNAL · TRAVEL EDITION',
       gundam: 'RX-78-2 · MECHA TRAVEL EDITION',
       champagne: 'CHAMPAGNE EDITION · TRAVEL JOURNAL',
+      rose: 'ROSE LATTE · TRAVEL JOURNAL',
+      peach: 'PEACH CREAM · TRAVEL JOURNAL',
     };
 
     return (

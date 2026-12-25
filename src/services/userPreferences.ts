@@ -10,10 +10,11 @@ export interface UserPreferencesRecord {
 const VALID_THEMES: ReadonlySet<string> = new Set([
   'classic',
   'alpine',
-  'frost',
   'paris',
   'gundam',
   'champagne',
+  'rose',
+  'peach',
 ]);
 
 export function sanitizeHandbookThemeId(raw?: string | null): HandbookThemeId | null {

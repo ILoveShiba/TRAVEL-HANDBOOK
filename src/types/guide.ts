@@ -11,10 +11,11 @@ export type TripType = 'international' | 'domestic';
 export type HandbookThemeId =
   | 'classic'
   | 'alpine'
-  | 'frost'
   | 'paris'
   | 'gundam'
-  | 'champagne';
+  | 'champagne'
+  | 'rose'
+  | 'peach';
 
 export type CurrencyCode =
   | 'TWD'

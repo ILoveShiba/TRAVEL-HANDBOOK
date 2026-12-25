@@ -10,10 +10,11 @@ import { formatSpotRouteSummaryText } from './googleMaps';
 function resolveExportTheme(raw?: string): HandbookThemeId {
   if (
     raw === 'alpine' ||
-    raw === 'frost' ||
     raw === 'paris' ||
     raw === 'gundam' ||
-    raw === 'champagne'
+    raw === 'champagne' ||
+    raw === 'rose' ||
+    raw === 'peach'
   )
     return raw;
   return 'classic';
@@ -25,10 +26,11 @@ const EXPORT_THEME_CHART_COLORS: Record<
 > = {
   classic: { transport: '#3b82f6', hotel: '#c86d51', shopping: '#10b981', ticket: '#8b5cf6' },
   alpine: { transport: '#38516D', hotel: '#BC8565', shopping: '#4C94BC', ticket: '#698FB3' },
-  frost: { transport: '#7c9b9b', hotel: '#d9b693', shopping: '#9BB7B7', ticket: '#9CABAF' },
   paris: { transport: '#7ea8cc', hotel: '#C7A8B0', shopping: '#91BADA', ticket: '#A8B8C8' },
   gundam: { transport: '#1B4B8A', hotel: '#C83737', shopping: '#2F6FB8', ticket: '#D99B16' },
   champagne: { transport: '#3D332B', hotel: '#B6986A', shopping: '#8F7656', ticket: '#D4BE98' },
+  rose: { transport: '#9C626E', hotel: '#CE95A0', shopping: '#E6BDC4', ticket: '#7A545D' },
+  peach: { transport: '#C97463', hotel: '#E69E8C', shopping: '#F5C6B5', ticket: '#D8A985' },
 };
 
 interface ExportCurrencyOption {
@@ -481,10 +483,11 @@ function buildStaticBodyHtml(
   if (isLiterary) {
     const kickerMap: Record<string, string> = {
       alpine: 'ALPINE JOURNAL · TRAVEL EDITION',
-      frost: 'WINTER HYGGE · TRAVEL EDITION',
       paris: 'PRINTEMPS JOURNAL · TRAVEL EDITION',
       gundam: 'RX-78-2 · MECHA TRAVEL EDITION',
       champagne: 'CHAMPAGNE EDITION · TRAVEL JOURNAL',
+      rose: 'ROSE LATTE · TRAVEL JOURNAL',
+      peach: 'PEACH CREAM · TRAVEL JOURNAL',
     };
     const dateCap =
       STATE.startDate && STATE.endDate
@@ -1460,37 +1463,6 @@ export const compileToSingleHtml = (data: TravelGuideData): string => {
       --ht-shadow: 0 6px 20px rgba(56, 81, 109, 0.08);
       --ht-photo-filter: contrast(104%) saturate(105%);
     }
-    body[data-handbook-theme='frost'] {
-      --ht-bg: linear-gradient(180deg, #eff2f3 0%, #FCFEFC 28%, #f4f6f6 72%, #faf3eb 100%);
-      --ht-surface: #FCFEFC;
-      --ht-hero-bg: linear-gradient(135deg, #FCFEFC 0%, #f5f8f8 58%, #F9E8D6 100%);
-      --ht-hero-top: 3px solid #9BB7B7;
-      --ht-hero-note-bg: rgba(249, 232, 214, 0.38);
-      --ht-head-bg: linear-gradient(90deg, #7f9b9d 0%, #9BB7B7 60%, #9CABAF 100%);
-      --ht-head-ink: #FCFEFC;
-      --ht-head-border: 2px solid #F9E8D6;
-      --ht-day-bg: #f1f5f5;
-      --ht-day-ink: #2d3c40;
-      --ht-border: #D8DDDF;
-      --ht-border-soft: #e8ecee;
-      --ht-ink: #3f5054;
-      --ht-ink-strong: #2d3c40;
-      --ht-ink-muted: #6c7f84;
-      --ht-ink-subtle: #6e8f90;
-      --ht-pill-active: #9BB7B7;
-      --ht-accent: #d9b693;
-      --ht-timeline: #9CABAF;
-      --ht-th-bg: #eef2f3;
-      --ht-th-ink: #475a5e;
-      --ht-badge-ok-bg: #e7f0f0;
-      --ht-badge-ok-text: #446667;
-      --ht-badge-ok-border: #9BB7B7;
-      --ht-badge-todo-bg: #F9E8D6;
-      --ht-badge-todo-text: #73573d;
-      --ht-badge-todo-border: #e5caa9;
-      --ht-shadow: 0 8px 24px rgba(156, 171, 175, 0.16);
-      --ht-photo-filter: brightness(103%) saturate(88%) contrast(96%);
-    }
     body[data-handbook-theme='paris'] {
       --ht-bg: linear-gradient(180deg, #ecebf5 0%, #f8f7fb 36%, #fcf9fa 72%, #f4eaec 100%);
       --ht-surface: #ffffff;
@@ -1583,6 +1555,68 @@ export const compileToSingleHtml = (data: TravelGuideData): string => {
       --ht-badge-todo-border: #e2d5be;
       --ht-shadow: 0 8px 24px rgba(61, 51, 43, 0.08);
       --ht-photo-filter: contrast(103%) saturate(95%) sepia(6%);
+    }
+    body[data-handbook-theme='rose'] {
+      --ht-bg: linear-gradient(180deg, #f6e9eb 0%, #fdf9fa 26%, #faf2f3 72%, #f3e4e7 100%);
+      --ht-surface: #ffffff;
+      --ht-hero-bg: linear-gradient(135deg, #ffffff 0%, #fdf5f6 58%, #f4e1e4 100%);
+      --ht-hero-top: 3px solid #C2828D;
+      --ht-hero-note-bg: rgba(247, 232, 235, 0.55);
+      --ht-head-bg: linear-gradient(95deg, #9C626E 0%, #BD828D 55%, #D7A4AD 100%);
+      --ht-head-ink: #ffffff;
+      --ht-head-border: 2px solid #F2DADF;
+      --ht-day-bg: #f9eff1;
+      --ht-day-ink: #4a3237;
+      --ht-border: #e8d2d6;
+      --ht-border-soft: #f3e4e7;
+      --ht-ink: #513b40;
+      --ht-ink-strong: #362226;
+      --ht-ink-muted: #8a6f75;
+      --ht-ink-subtle: #B56E7C;
+      --ht-pill-active: #B56E7C;
+      --ht-accent: #B56E7C;
+      --ht-timeline: #D5A3AC;
+      --ht-th-bg: #f9eff1;
+      --ht-th-ink: #4a3237;
+      --ht-badge-ok-bg: #f6e6e9;
+      --ht-badge-ok-text: #8c4e5b;
+      --ht-badge-ok-border: #D49FA9;
+      --ht-badge-todo-bg: #fdf4f5;
+      --ht-badge-todo-text: #9e6e78;
+      --ht-badge-todo-border: #ead1d6;
+      --ht-shadow: 0 8px 24px rgba(156, 98, 110, 0.09);
+      --ht-photo-filter: brightness(102%) saturate(96%);
+    }
+    body[data-handbook-theme='peach'] {
+      --ht-bg: linear-gradient(180deg, #fbece6 0%, #fffbf9 26%, #fdf3ee 72%, #f9e6dd 100%);
+      --ht-surface: #ffffff;
+      --ht-hero-bg: linear-gradient(135deg, #ffffff 0%, #fff6f1 58%, #fce3d7 100%);
+      --ht-hero-top: 3px solid #E08E79;
+      --ht-hero-note-bg: rgba(252, 236, 229, 0.6);
+      --ht-head-bg: linear-gradient(95deg, #C97463 0%, #E0917E 54%, #F2B5A2 100%);
+      --ht-head-ink: #ffffff;
+      --ht-head-border: 2px solid #FCE1D6;
+      --ht-day-bg: #fdf2ec;
+      --ht-day-ink: #4f342d;
+      --ht-border: #f0d6ca;
+      --ht-border-soft: #f8e8e0;
+      --ht-ink: #573e37;
+      --ht-ink-strong: #3b2721;
+      --ht-ink-muted: #92746b;
+      --ht-ink-subtle: #D17A66;
+      --ht-pill-active: #D9816D;
+      --ht-accent: #D17A66;
+      --ht-timeline: #E6A998;
+      --ht-th-bg: #fdf2ec;
+      --ht-th-ink: #4f342d;
+      --ht-badge-ok-bg: #fbe9e2;
+      --ht-badge-ok-text: #a45342;
+      --ht-badge-ok-border: #E5A291;
+      --ht-badge-todo-bg: #fff6f2;
+      --ht-badge-todo-text: #a87668;
+      --ht-badge-todo-border: #f2d7cb;
+      --ht-shadow: 0 8px 24px rgba(201, 116, 99, 0.09);
+      --ht-photo-filter: brightness(103%) saturate(102%);
     }
     body[data-handbook-theme]:not([data-handbook-theme='classic']) {
       background: var(--ht-bg);
@@ -2068,7 +2102,7 @@ export const compileToSingleHtml = (data: TravelGuideData): string => {
     function renderExpenseSection(isDom) {
       const target = normCurr(expenseTargetCurrency);
       const mode = expenseRateMode;
-      const curTheme = (STATE.handbookTheme === 'alpine' || STATE.handbookTheme === 'frost' || STATE.handbookTheme === 'paris' || STATE.handbookTheme === 'gundam' || STATE.handbookTheme === 'champagne') ? STATE.handbookTheme : 'classic';
+      const curTheme = (STATE.handbookTheme === 'alpine' || STATE.handbookTheme === 'paris' || STATE.handbookTheme === 'gundam' || STATE.handbookTheme === 'champagne' || STATE.handbookTheme === 'rose' || STATE.handbookTheme === 'peach') ? STATE.handbookTheme : 'classic';
       const tc = THEME_CHART_COLORS[curTheme] || THEME_CHART_COLORS.classic;
       const catMeta = {
         transport: { label: isDom ? '往返交通' : '航班 / 交通', short: '交通', icon: '🚆', color: tc.transport },
@@ -2339,13 +2373,13 @@ export const compileToSingleHtml = (data: TravelGuideData): string => {
         : null;
 
       let html = '';
-      const curTheme = (STATE.handbookTheme === 'alpine' || STATE.handbookTheme === 'frost' || STATE.handbookTheme === 'paris' || STATE.handbookTheme === 'gundam' || STATE.handbookTheme === 'champagne') ? STATE.handbookTheme : 'classic';
+      const curTheme = (STATE.handbookTheme === 'alpine' || STATE.handbookTheme === 'paris' || STATE.handbookTheme === 'gundam' || STATE.handbookTheme === 'champagne' || STATE.handbookTheme === 'rose' || STATE.handbookTheme === 'peach') ? STATE.handbookTheme : 'classic';
       if (document.body && document.body.setAttribute) {
         document.body.setAttribute('data-handbook-theme', curTheme);
       }
       const heroCover = (STATE.coverUrl && STATE.coverUrl.trim()) || 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=720&q=80';
       if (curTheme !== 'classic') {
-        const kickerMap = { alpine: 'ALPINE JOURNAL · TRAVEL EDITION', frost: 'WINTER HYGGE · TRAVEL EDITION', paris: 'PRINTEMPS JOURNAL · TRAVEL EDITION', gundam: 'RX-78-2 · MECHA TRAVEL EDITION', champagne: 'CHAMPAGNE EDITION · TRAVEL JOURNAL' };
+        const kickerMap = { alpine: 'ALPINE JOURNAL · TRAVEL EDITION', paris: 'PRINTEMPS JOURNAL · TRAVEL EDITION', gundam: 'RX-78-2 · MECHA TRAVEL EDITION', champagne: 'CHAMPAGNE EDITION · TRAVEL JOURNAL', rose: 'ROSE LATTE · TRAVEL JOURNAL', peach: 'PEACH CREAM · TRAVEL JOURNAL' };
         const dateCap = (STATE.startDate && STATE.endDate)
           ? (STATE.startDate.replace(/-/g, '.') + ' — ' + STATE.endDate.slice(5).replace(/-/g, '.'))
           : (STATE.startDate || 'TRAVEL JOURNAL');
