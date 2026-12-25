@@ -4,6 +4,7 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { fetchWhitelist, fetchWhitelistRequests } from '../../services/whitelistService';
 import { getPrimaryAdminEmail, isPrimaryAdminEmail } from '../../services/envConfig';
 import { getHandbookThemeConfig } from '../../services/handbookThemes';
+import { isStandalonePwaEnv } from '../../services/firebaseAuth';
 
 export interface LeftSidebarProps {
   collapsed: boolean;
@@ -11,6 +12,7 @@ export interface LeftSidebarProps {
   mobileOpen: boolean;
   onCloseMobile: () => void;
   onGuardNavigation?: (onProceed: () => void) => void;
+  onOpenDevicePairing?: () => void;
 }
 
 export const LeftSidebar: React.FC<LeftSidebarProps> = ({
@@ -19,6 +21,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   mobileOpen,
   onCloseMobile,
   onGuardNavigation,
+  onOpenDevicePairing,
 }) => {
   const projects = useGuideStore((s) => s.projects);
   const trashedProjects = useGuideStore((s) => s.trashedProjects);
@@ -331,6 +334,27 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             : undefined
         }
       >
+        {onOpenDevicePairing && !isStandalonePwaEnv() && (
+          <button
+            type="button"
+            title={isCollapsed ? '配對手機桌面 App' : undefined}
+            onClick={() => {
+              onOpenDevicePairing();
+              onCloseMobile();
+            }}
+            className={`w-full flex items-center rounded-lg transition-colors cursor-pointer ${
+              themeCfg.isLiterary
+                ? 'text-white/95 hover:bg-white/12'
+                : 'text-emerald-300 hover:bg-slate-800'
+            } ${
+              isCollapsed ? 'justify-center py-2' : 'gap-2 px-3 py-2 text-xs font-semibold'
+            }`}
+          >
+            <span>📱</span>
+            {!isCollapsed && <span className="truncate">配對手機桌面 App</span>}
+          </button>
+        )}
+
         <button
           type="button"
           title={isCollapsed ? `版面設定 (${themeCfg.shortName})` : undefined}

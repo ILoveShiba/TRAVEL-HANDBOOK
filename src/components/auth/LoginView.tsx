@@ -27,6 +27,14 @@ import {
   isInAppWebViewEnv,
   isStandalonePwaEnv,
 } from '../../services/firebaseAuth';
+import {
+  createDevicePairingSession,
+  pollDevicePairingSession,
+  deleteDevicePairingSession,
+  buildPairingSafariUrl,
+  formatPairingCodeDisplay,
+  normalizePairingCode,
+} from '../../services/devicePairingService';
 
 const DEFAULT_POSTCARD_COVER =
   'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=900&q=80';
@@ -41,6 +49,7 @@ function formatZhDateLabel(rawDate?: string): string {
 export interface LoginViewProps {
   invitedRoomId?: string | null;
   systemInviteToken?: string | null;
+  pwaPairCode?: string | null;
   onClearSystemInvite?: () => void;
   onAuthSuccess: (userId: string, isGuest?: boolean) => void;
 }
@@ -69,11 +78,13 @@ const GoogleLogoSvg: React.FC<{ className?: string }> = ({ className = 'w-4 h-4'
 export const LoginView: React.FC<LoginViewProps> = ({
   invitedRoomId,
   systemInviteToken,
+  pwaPairCode,
   onClearSystemInvite,
   onAuthSuccess,
 }) => {
   const hasRoomInvite = Boolean(invitedRoomId && invitedRoomId.trim());
   const hasSystemInvite = Boolean(systemInviteToken && systemInviteToken.trim());
+  const cleanPwaPairCode = normalizePairingCode(pwaPairCode);
 
   const [errorMsg, setErrorMsg] = useState('');
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
@@ -99,6 +110,15 @@ export const LoginView: React.FC<LoginViewProps> = ({
   const [checkingApproval, setCheckingApproval] = useState<boolean>(false);
   const [copiedCurrentUrl, setCopiedCurrentUrl] = useState<boolean>(false);
 
+  // 手機桌面全螢幕網頁 App（Standalone PWA）一次性配對碼狀態
+  const [pairingCode, setPairingCode] = useState<string>('');
+  const [pairingExpiresAtMs, setPairingExpiresAtMs] = useState<number>(0);
+  const [pairingSecondsLeft, setPairingSecondsLeft] = useState<number>(0);
+  const [pairingCreating, setPairingCreating] = useState<boolean>(false);
+  const [pairingVerifying, setPairingVerifying] = useState<boolean>(false);
+  const [copiedPairUrl, setCopiedPairUrl] = useState<boolean>(false);
+  const activePairingCodeRef = useRef<string>('');
+
   const loginCardRef = useRef<HTMLDivElement>(null);
 
   const loginWithGoogleProfile = useAuthStore((s) => s.loginWithGoogleProfile);
@@ -115,6 +135,113 @@ export const LoginView: React.FC<LoginViewProps> = ({
     preloadFirebaseAuthSdk();
   }, []);
 
+  // 離開登入頁時自動清理未完成的一次性配對碼
+  useEffect(() => {
+    return () => {
+      if (activePairingCodeRef.current) {
+        deleteDevicePairingSession(activePairingCodeRef.current).catch(() => {});
+        activePairingCodeRef.current = '';
+      }
+    };
+  }, []);
+
+  // 倒數計時器與每 2 秒輪詢 Safari 授權狀態
+  useEffect(() => {
+    if (!pairingCode || !pairingExpiresAtMs) return;
+    let active = true;
+
+    const tickCountdown = () => {
+      const left = Math.max(0, Math.ceil((pairingExpiresAtMs - Date.now()) / 1000));
+      setPairingSecondsLeft(left);
+      if (left <= 0 && active) {
+        const expiredCode = pairingCode;
+        activePairingCodeRef.current = '';
+        setPairingCode('');
+        setPairingExpiresAtMs(0);
+        setErrorMsg('配對碼已逾時失效，請重新產生一組 6 碼配對碼。');
+        deleteDevicePairingSession(expiredCode).catch(() => {});
+      }
+    };
+    tickCountdown();
+    const countdownTimer = window.setInterval(tickCountdown, 1000);
+
+    const pollOnce = async () => {
+      if (!active || pairingVerifying) return;
+      const pollRes = await pollDevicePairingSession(pairingCode);
+      if (!active) return;
+
+      if (pollRes.status === 'approved' && pollRes.profile) {
+        activePairingCodeRef.current = '';
+        setPairingVerifying(true);
+        setErrorMsg('');
+        try {
+          const authRes = await loginWithGoogleProfile(pollRes.profile);
+          if (!active) return;
+          if (!authRes.ok) {
+            setPairingCode('');
+            setPairingExpiresAtMs(0);
+            setErrorMsg(authRes.message);
+            return;
+          }
+          if (authRes.user) {
+            setPairingCode('');
+            setPairingExpiresAtMs(0);
+            onAuthSuccess(authRes.user.userId, false);
+          }
+        } finally {
+          if (active) setPairingVerifying(false);
+        }
+      } else if (pollRes.status === 'expired' || pollRes.status === 'missing') {
+        activePairingCodeRef.current = '';
+        setPairingCode('');
+        setPairingExpiresAtMs(0);
+        setErrorMsg('配對碼已失效或過期，請重新產生。');
+      }
+    };
+
+    const pollTimer = window.setInterval(pollOnce, 2000);
+    return () => {
+      active = false;
+      window.clearInterval(countdownTimer);
+      window.clearInterval(pollTimer);
+    };
+  }, [pairingCode, pairingExpiresAtMs, pairingVerifying, loginWithGoogleProfile, onAuthSuccess]);
+
+  const handleStartDevicePairing = async () => {
+    if (pairingCreating || pairingVerifying) return;
+    setErrorMsg('');
+    setPairingCreating(true);
+    try {
+      if (activePairingCodeRef.current) {
+        await deleteDevicePairingSession(activePairingCodeRef.current);
+        activePairingCodeRef.current = '';
+      }
+      const res = await createDevicePairingSession();
+      if (!res.ok || !res.code || !res.expiresAtMs) {
+        setErrorMsg(res.message);
+        return;
+      }
+      activePairingCodeRef.current = res.code;
+      setPairingCode(res.code);
+      setPairingExpiresAtMs(res.expiresAtMs);
+      setPairingSecondsLeft(Math.ceil((res.expiresAtMs - Date.now()) / 1000));
+    } finally {
+      setPairingCreating(false);
+    }
+  };
+
+  const handleCopyPairUrl = async () => {
+    if (!pairingCode) return;
+    const url = buildPairingSafariUrl(pairingCode);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedPairUrl(true);
+      window.setTimeout(() => setCopiedPairUrl(false), 2200);
+    } catch {
+      setErrorMsg(`請複製此網址貼到 Safari 開啟：${url}`);
+    }
+  };
+
   const handleCopyCurrentUrl = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -123,6 +250,96 @@ export const LoginView: React.FC<LoginViewProps> = ({
     } catch {
       setErrorMsg(`請手動複製網址並於 Safari 開啟：${window.location.href}`);
     }
+  };
+
+  const renderStandalonePairingSection = () => {
+    if (pairingVerifying) {
+      return (
+        <div
+          className="rounded-xl p-5 text-center space-y-2"
+          style={{
+            background: 'linear-gradient(135deg, #f3f8fc 0%, #faf4f7 100%)',
+            border: '1.5px solid #91BADA',
+          }}
+        >
+          <div className="text-3xl">🔐</div>
+          <div className="text-sm font-extrabold text-[#2d3748]">
+            已收到 Safari 授權，正在登入大廳...
+          </div>
+        </div>
+      );
+    }
+
+    if (!pairingCode) {
+      return (
+        <div className="space-y-3">
+          <p className="text-xs text-[#707d91] leading-relaxed text-center">
+            首次使用請先取得配對碼，至 Safari 完成一次授權，往後開啟即自動保持登入。
+          </p>
+          <button
+            type="button"
+            disabled={pairingCreating || !firebaseReady}
+            onClick={handleStartDevicePairing}
+            className="w-full py-3 px-4 rounded-lg text-white font-bold text-sm transition-all cursor-pointer disabled:opacity-55 flex items-center justify-center gap-2"
+            style={{
+              background: 'linear-gradient(90deg, #77a4c9 0%, #91BADA 48%, #C7A8B0 100%)',
+              boxShadow: '0 4px 14px rgba(119, 164, 201, 0.28)',
+            }}
+          >
+            <span>{pairingCreating ? '⏳ 正在產生配對碼...' : '🔑 取得 6 碼裝置配對碼'}</span>
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-3">
+        <div
+          className="rounded-xl p-4 text-center"
+          style={{
+            background: 'linear-gradient(135deg, #f3f8fc 0%, #faf4f7 100%)',
+            border: '1.5px solid #91BADA',
+          }}
+        >
+          <div className="text-[11px] font-bold text-[#64748b]">一次性配對碼</div>
+          <div className="font-mono text-3xl font-black tracking-[0.22em] text-[#1e3a5f] my-1.5">
+            {formatPairingCodeDisplay(pairingCode)}
+          </div>
+          <div className="text-[11.5px] font-semibold text-[#64748b]">
+            有效倒數：{pairingSecondsLeft} 秒
+          </div>
+          <div className="mt-2.5 flex items-center justify-center gap-2 text-xs font-bold text-[#3b6d96]">
+            <span className="inline-block w-2 h-2 rounded-full bg-[#77a4c9] animate-pulse" />
+            <span>等待 Safari 授權中（自動偵測）...</span>
+          </div>
+        </div>
+
+        <p className="text-[11.5px] text-[#5a6a7e] leading-relaxed bg-[#f8fafc] border border-[#e2e8f0] rounded-lg px-3 py-2">
+          請至 Safari 開啟本網站並登入 → 點左側選單「<strong>📱 配對手機桌面 App</strong>」輸入上方 6 碼；或直接複製下方配對網址貼到 Safari 開啟。
+        </p>
+
+        <div className="flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={handleCopyPairUrl}
+            className="w-full py-2.5 px-3 rounded-lg text-white font-bold text-xs transition-all cursor-pointer"
+            style={{
+              background: 'linear-gradient(90deg, #77a4c9 0%, #91BADA 48%, #C7A8B0 100%)',
+            }}
+          >
+            {copiedPairUrl ? '✓ 已複製配對網址，請貼到 Safari 開啟' : '📋 複製配對網址到 Safari 開啟'}
+          </button>
+          <button
+            type="button"
+            disabled={pairingCreating}
+            onClick={handleStartDevicePairing}
+            className="w-full py-2 px-3 rounded-lg bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 font-bold text-xs cursor-pointer"
+          >
+            🔄 重新產生配對碼
+          </button>
+        </div>
+      </div>
+    );
   };
 
   // 驗證 ?invite=<token>
@@ -694,14 +911,14 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   {!isFileEnv && isStandaloneEnv && (
                     <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 space-y-1.5 leading-relaxed">
                       <p>
-                        ℹ️ 偵測到手機主畫面「獨立網頁 App」模式，系統沙盒會阻擋 Google 登入。請改用 Safari / Chrome 開啟，或刪除桌面舊捷徑後重新加入主畫面（關閉「以網頁 App 開啟」）。
+                        ℹ️ 請先複製此邀請連結並於 Safari / Chrome 開啟完成 Google 申請；核准後即可透過桌面 App 的 6 碼配對碼快速登入。
                       </p>
                       <button
                         type="button"
                         onClick={handleCopyCurrentUrl}
                         className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer"
                       >
-                        {copiedCurrentUrl ? '✓ 已複製網址，請貼到 Safari 開啟' : '複製網址到 Safari 開啟'}
+                        {copiedCurrentUrl ? '✓ 已複製邀請網址，請貼到 Safari 開啟' : '複製邀請網址到 Safari 開啟'}
                       </button>
                     </div>
                   )}
@@ -906,38 +1123,30 @@ export const LoginView: React.FC<LoginViewProps> = ({
               </div>
             )}
 
-            <button
-              type="button"
-              disabled={isGoogleLoading || isFileEnv || !firebaseReady}
-              onClick={() => handleGoogleSignIn('login')}
-              className="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 disabled:opacity-55 disabled:cursor-not-allowed text-slate-800 font-bold text-sm transition-colors cursor-pointer shadow-sm border-2 border-slate-300 flex items-center justify-center gap-2.5"
-            >
-              <GoogleLogoSvg className="w-5 h-5 shrink-0" />
-              <span>
-                {isGoogleLoading
-                  ? '正在連線 Google 登入...'
-                  : '使用 Google 帳號登入並加入共編'}
-              </span>
-            </button>
-
-            {!isFileEnv && isWebViewEnv && (
-              <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
-                ℹ️ 偵測到 LINE / IG / FB 內建瀏覽器，若無法使用 Google 登入請點右上角「⋯」改以 Chrome / Safari 開啟。
-              </p>
-            )}
-            {!isFileEnv && isStandaloneEnv && (
-              <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 space-y-1.5 leading-relaxed">
-                <p>
-                  ℹ️ 偵測到手機主畫面「獨立網頁 App」模式，系統沙盒會阻擋 Google 登入。請改用 Safari / Chrome 開啟，或刪除桌面舊捷徑後重新加入主畫面（關閉「以網頁 App 開啟」）。
-                </p>
+            {!isFileEnv && isStandaloneEnv ? (
+              renderStandalonePairingSection()
+            ) : (
+              <>
                 <button
                   type="button"
-                  onClick={handleCopyCurrentUrl}
-                  className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer"
+                  disabled={isGoogleLoading || isFileEnv || !firebaseReady}
+                  onClick={() => handleGoogleSignIn('login')}
+                  className="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 disabled:opacity-55 disabled:cursor-not-allowed text-slate-800 font-bold text-sm transition-colors cursor-pointer shadow-sm border-2 border-slate-300 flex items-center justify-center gap-2.5"
                 >
-                  {copiedCurrentUrl ? '✓ 已複製網址，請貼到 Safari 開啟' : '複製網址到 Safari 開啟'}
+                  <GoogleLogoSvg className="w-5 h-5 shrink-0" />
+                  <span>
+                    {isGoogleLoading
+                      ? '正在連線 Google 登入...'
+                      : '使用 Google 帳號登入並加入共編'}
+                  </span>
                 </button>
-              </div>
+
+                {!isFileEnv && isWebViewEnv && (
+                  <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                    ℹ️ 偵測到 LINE / IG / FB 內建瀏覽器，若無法使用 Google 登入請點右上角「⋯」改以 Chrome / Safari 開啟。
+                  </p>
+                )}
+              </>
             )}
 
             <div className="bg-amber-50/70 border border-amber-200/80 rounded-xl px-3.5 py-2.5 text-[11.5px] text-amber-950 leading-relaxed">
@@ -1150,6 +1359,19 @@ export const LoginView: React.FC<LoginViewProps> = ({
               </div>
             )}
 
+            {cleanPwaPairCode.length === 6 && !isStandaloneEnv && (
+              <div
+                className="text-xs font-semibold px-3.5 py-2.5 rounded-lg leading-relaxed"
+                style={{
+                  backgroundColor: '#f0f7fc',
+                  border: '1px solid #91BADA',
+                  color: '#2b5478',
+                }}
+              >
+                📱 桌面 App 配對授權（配對碼：<strong>{formatPairingCodeDisplay(cleanPwaPairCode)}</strong>）— 請先使用 Google 帳號登入，登入後將自動開啟授權確認視窗。
+              </div>
+            )}
+
             {errorMsg && (
               <div
                 className="text-xs font-semibold px-3.5 py-2.5 rounded-lg leading-relaxed"
@@ -1163,45 +1385,37 @@ export const LoginView: React.FC<LoginViewProps> = ({
               </div>
             )}
 
-            <button
-              type="button"
-              disabled={isGoogleLoading || isFileEnv || !firebaseReady}
-              onClick={() => handleGoogleSignIn('login')}
-              className="w-full py-3 px-4 rounded-lg bg-white hover:bg-[#f4f9fd] disabled:opacity-55 disabled:cursor-not-allowed text-[#2d3748] font-bold text-sm transition-all cursor-pointer flex items-center justify-center gap-2.5"
-              style={{
-                border: '1.5px solid #91BADA',
-                boxShadow: '0 3px 12px rgba(145, 186, 218, 0.22)',
-              }}
-            >
-              <GoogleLogoSvg className="w-5 h-5 shrink-0" />
-              <span>
-                {isGoogleLoading ? '正在連線 Google 登入...' : '使用 Google 帳號登入'}
-              </span>
-            </button>
-
-            {isFileEnv && (
-              <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
-                ℹ️ 本機雙擊開檔 (file://) 不支援 Google 登入，請改用本機伺服器（執行 啟動網站.bat）或網站網址開啟。
-              </p>
-            )}
-            {!isFileEnv && isWebViewEnv && (
-              <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
-                ℹ️ 偵測到 LINE / IG / FB 內建瀏覽器，若無法使用 Google 登入請點右上角「⋯」改以 Chrome / Safari 開啟。
-              </p>
-            )}
-            {!isFileEnv && isStandaloneEnv && (
-              <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 space-y-1.5 leading-relaxed">
-                <p>
-                  ℹ️ 偵測到手機主畫面「獨立網頁 App」模式，系統沙盒會阻擋 Google 登入。請改用 Safari / Chrome 開啟，或刪除桌面舊捷徑後重新加入主畫面（關閉「以網頁 App 開啟」）。
-                </p>
+            {!isFileEnv && isStandaloneEnv ? (
+              renderStandalonePairingSection()
+            ) : (
+              <>
                 <button
                   type="button"
-                  onClick={handleCopyCurrentUrl}
-                  className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer"
+                  disabled={isGoogleLoading || isFileEnv || !firebaseReady}
+                  onClick={() => handleGoogleSignIn('login')}
+                  className="w-full py-3 px-4 rounded-lg bg-white hover:bg-[#f4f9fd] disabled:opacity-55 disabled:cursor-not-allowed text-[#2d3748] font-bold text-sm transition-all cursor-pointer flex items-center justify-center gap-2.5"
+                  style={{
+                    border: '1.5px solid #91BADA',
+                    boxShadow: '0 3px 12px rgba(145, 186, 218, 0.22)',
+                  }}
                 >
-                  {copiedCurrentUrl ? '✓ 已複製網址，請貼到 Safari 開啟' : '複製網址到 Safari 開啟'}
+                  <GoogleLogoSvg className="w-5 h-5 shrink-0" />
+                  <span>
+                    {isGoogleLoading ? '正在連線 Google 登入...' : '使用 Google 帳號登入'}
+                  </span>
                 </button>
-              </div>
+
+                {isFileEnv && (
+                  <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                    ℹ️ 本機雙擊開檔 (file://) 不支援 Google 登入，請改用本機伺服器（執行 啟動網站.bat）或網站網址開啟。
+                  </p>
+                )}
+                {!isFileEnv && isWebViewEnv && (
+                  <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                    ℹ️ 偵測到 LINE / IG / FB 內建瀏覽器，若無法使用 Google 登入請點右上角「⋯」改以 Chrome / Safari 開啟。
+                  </p>
+                )}
+              </>
             )}
           </div>
         </div>

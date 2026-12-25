@@ -232,8 +232,7 @@ export async function signInWithGoogle(): Promise<GoogleSignInResult> {
   if (isStandalonePwaEnv()) {
     return {
       ok: false,
-      message:
-        '目前是從手機主畫面「獨立網頁 App」開啟，系統沙盒會阻擋 Google 登入回傳；請改用 Safari / Chrome 瀏覽器開啟，或刪除桌面舊捷徑後重新「加入主畫面」（並關閉「以網頁 App 開啟」）。',
+      message: '請使用 6 碼裝置配對碼並於 Safari 完成首次授權登入。',
     };
   }
 

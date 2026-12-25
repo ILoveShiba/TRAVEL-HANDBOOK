@@ -4,6 +4,7 @@ import { LeftSidebar } from './components/layout/LeftSidebar';
 import { ProjectHubView } from './components/hub/ProjectHubView';
 import { UserSettingsModal } from './components/hub/UserSettingsModal';
 import { ThemeSettingsModal } from './components/hub/ThemeSettingsModal';
+import { DevicePairingModal } from './components/hub/DevicePairingModal';
 import { HeaderBar } from './components/studio/HeaderBar';
 import {
   SectionAnchorBar,
@@ -66,6 +67,17 @@ const MainWorkspaceApp: React.FC = () => {
       return null;
     }
   });
+  const [pwaPairCode, setPwaPairCode] = useState<string | null>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const c = (params.get('pwa_pair') || '').replace(/\D+/g, '').slice(0, 6);
+      return c.length === 6 ? c : null;
+    } catch {
+      return null;
+    }
+  });
+  const [devicePairModalOpen, setDevicePairModalOpen] = useState<boolean>(false);
+  const [devicePairInitialCode, setDevicePairInitialCode] = useState<string | null>(null);
 
   const currentUser = useAuthStore((s) => s.currentUser);
   const refreshCurrentUserAccess = useAuthStore((s) => s.refreshCurrentUserAccess);
@@ -124,6 +136,21 @@ const MainWorkspaceApp: React.FC = () => {
       }
     } catch {}
   }, [currentUser, systemInviteToken]);
+
+  // 已登入時若網址帶有 ?pwa_pair=xxxxxx，自動開啟配對確認彈窗並清理網址參數
+  useEffect(() => {
+    if (!currentUser || !pwaPairCode) return;
+    setDevicePairInitialCode(pwaPairCode);
+    setDevicePairModalOpen(true);
+    setPwaPairCode(null);
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('pwa_pair')) {
+        url.searchParams.delete('pwa_pair');
+        window.history.replaceState({}, '', url.toString());
+      }
+    } catch {}
+  }, [currentUser, pwaPairCode]);
 
   useEffect(() => {
     fetchBotExchangeRates(false).catch(() => {});
@@ -219,6 +246,7 @@ const MainWorkspaceApp: React.FC = () => {
       <LoginView
         invitedRoomId={invitedRoomId}
         systemInviteToken={systemInviteToken}
+        pwaPairCode={pwaPairCode}
         onClearSystemInvite={() => {
           setSystemInviteToken(null);
           try {
@@ -254,6 +282,16 @@ const MainWorkspaceApp: React.FC = () => {
       {/* 全站版面主題設定彈窗 */}
       <ThemeSettingsModal />
 
+      {/* 手機桌面網頁 App 6 碼配對授權彈窗 */}
+      <DevicePairingModal
+        open={devicePairModalOpen}
+        initialCode={devicePairInitialCode}
+        onClose={() => {
+          setDevicePairModalOpen(false);
+          setDevicePairInitialCode(null);
+        }}
+      />
+
       {/* 手冊即時預覽唯讀開窗（點擊「👁️ 即時預覽」按鈕跳出，預設全部收合，支援手風琴互斥展開） */}
       <PreviewModal />
 
@@ -264,6 +302,10 @@ const MainWorkspaceApp: React.FC = () => {
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
         onGuardNavigation={guardUnsavedNewProject}
+        onOpenDevicePairing={() => {
+          setDevicePairInitialCode(null);
+          setDevicePairModalOpen(true);
+        }}
       />
 
       {/* 右側主內容容器 */}
